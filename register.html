@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ฟอร์มกิจกรรม | ET Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f1f5f9;
+      --accent: #4f46e5;
+      --accent-dark: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #dc2626;
+      --ok: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      font-family: 'Prompt', sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    }
+    .logos { display: flex; justify-content: center; gap: 28px; margin-bottom: 16px; }
+    /* แทนที่ด้วย <img src="..."> โลโก้จริงของหน่วยงาน */
+    .logo-slot {
+      width: 72px; height: 72px;
+      display: grid; place-items: center;
+      border: 2px dashed var(--line); border-radius: 14px;
+      font-size: 11px; color: var(--muted); text-align: center;
+    }
+    .logos img { height: 72px; width: auto; }
+    .head { text-align: center; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .badge {
+      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-dark);
+      font-size: 13px; font-weight: 500;
+    }
+    h1 { margin: 10px 0 0; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
+    .topic { margin: 6px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
+    .field { margin-bottom: 16px; min-width: 0; }
+    .field.boxed { padding: 14px; background: #f8fafc; border: 1px solid var(--line); border-radius: 16px; }
+    label.label, span.label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+    .req { color: var(--danger); }
+    input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font: inherit; font-size: 16px;
+      color: var(--ink); background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 14px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+    input::placeholder, textarea::placeholder { color: #94a3b8; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+    input[readonly] { background: #f1f5f9; }
+    .invalid { border-color: var(--danger) !important; }
+    .error { display: none; margin: 5px 0 0; font-size: 13px; color: var(--danger); }
+    .error.show { display: block; }
+    [hidden] { display: none !important; }
+
+    .row { display: grid; grid-template-columns: var(--cols, 1fr 1fr); gap: 12px; align-items: start; }
+    .locked-wrap { position: relative; }
+    .locked-wrap input { padding-right: 104px; }
+    .locked-wrap .lock-badge {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      padding: 2px 8px; border-radius: 8px;
+      background: #d1fae5; color: #047857; font-size: 11px; font-weight: 600;
+    }
+
+    .group-title { margin: 22px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); font-size: 15px; font-weight: 600; }
+    .radios { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .radios.stack { flex-direction: column; }
+    .radios label, .rating label { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; }
+    .rating { display: flex; justify-content: space-between; padding: 0 2px; }
+    .rating label { flex-direction: column; gap: 4px; min-width: 32px; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+    .checks label { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; cursor: pointer; }
+    .checks input { margin-top: 4px; }
+    input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+    .other-input { margin-top: 8px; }
+    .opt-tag { font-weight: 400; color: #94a3b8; }
+    .note-box { margin: 0 0 16px; padding: 10px 12px; font-size: 13px; color: var(--muted); background: var(--accent-soft); border-radius: 12px; }
+    .loading { text-align: center; padding: 36px 0; color: var(--muted); font-size: 14px; }
+    input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+
+    button.submit {
+      width: 100%; margin-top: 8px; padding: 14px;
+      font: inherit; font-size: 16px; font-weight: 600;
+      color: #fff; background: var(--accent);
+      border: 0; border-radius: 16px; cursor: pointer;
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    button.submit:hover { background: var(--accent-dark); }
+    button.submit:disabled { opacity: .6; cursor: wait; }
+
+    .state { text-align: center; padding: 20px 0 8px; }
+    .state .icon {
+      width: 64px; height: 64px; margin: 0 auto 12px;
+      display: grid; place-items: center;
+      border-radius: 50%; font-size: 30px; color: #fff; background: var(--ok);
+    }
+    .state.bad .icon { background: var(--danger); }
+    .state h2 { margin: 0 0 6px; font-size: 20px; }
+    .state p { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+    .state .note { margin-top: 12px; font-size: 12px; }
+
+    @media (max-width: 560px) {
+      .card { padding: 22px 16px; }
+      .row { grid-template-columns: 1fr 1fr; }
+      .row.collapse { grid-template-columns: 1fr; }
+      .checks { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logos">
+      <div class="logo-slot">โลโก้<br>สถาบัน</div>
+      <div class="logo-slot">โลโก้<br>คณะ</div>
+    </div>
+
+    <div class="loading" id="state-loading">กำลังโหลดข้อมูลกิจกรรม...</div>
+
+    <!-- กรณีเปิดลิงก์ไม่ถูกต้อง -->
+    <div class="state bad" id="state-error" hidden>
+      <div class="icon">!</div>
+      <h2>ไม่พบข้อมูลกิจกรรม</h2>
+      <p>ลิงก์หรือ QR Code ไม่ถูกต้อง กรุณาสแกนใหม่อีกครั้งหรือติดต่อเจ้าหน้าที่</p>
+    </div>
+
+    <div id="form-wrap" hidden>
+      <div class="head">
+        <span class="badge" id="form-badge"></span>
+        <h1 id="activity-title"></h1>
+        <p class="topic" id="activity-topic" hidden></p>
+      </div>
+
+      <form id="main-form" novalidate>
+        <!-- คำถามแรกของฟอร์มลงทะเบียน: ระดับชั้น -->
+        <div class="field" id="grade-wrap" hidden>
+          <label class="label" for="grade">ระดับชั้น <span class="req">*</span></label>
+          <select id="grade">
+            <option value="">-- เลือกระดับชั้น --</option>
+            <option>ม.4</option>
+            <option>ม.5</option>
+            <option>ม.6</option>
+          </select>
+        </div>
+
+        <div id="fields"></div>
+        <datalist id="province-list"></datalist>
+
+        <button type="submit" class="submit" id="submit-btn" hidden></button>
+      </form>
+    </div>
+
+    <div class="state" id="state-done" hidden>
+      <div class="icon">✓</div>
+      <h2 id="done-title"></h2>
+      <p id="done-text"></p>
+      <p class="note" id="done-note" hidden>โหมดทดลอง: ยังไม่ได้เชื่อมต่อระบบหลังบ้าน ข้อมูลนี้ยังไม่ถูกบันทึก</p>
+    </div>
+  </main>
+
+  <script>
+    const PROVINCES = ['กรุงเทพมหานคร','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครปฐม','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นนทบุรี','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ปทุมธานี','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยโสธร','ยะลา','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรปราการ','สมุทรสงคราม','สมุทรสาคร','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
+
+    // ======================================================================
+    //  ตัวเลือกใน dropdown — แก้ไขได้ที่นี่
+    // ======================================================================
+    const OPT = {
+      prefix:      ['นาย', 'นางสาว', 'เด็กชาย', 'เด็กหญิง'],
+      plan:        ['วิทย์-คณิต', 'วิทย์-คอม', 'ศิลป์-คำนวณ', 'ศิลป์-ภาษา', 'ศิลป์-สังคม (ไทย-สังคม)', 'ศิลป์-ทั่วไป', 'อื่นๆ'],
+      interestM45: ['สนใจ', 'ยังไม่แน่ใจ / ขอดูข้อมูลก่อน', 'ไม่สนใจ'],
+      fieldGroups: ['บริหารธุรกิจ / การตลาด', 'คอมพิวเตอร์ / AI / ดิจิทัล', 'วิศวกรรม / เทคโนโลยี', 'ภาษา / การสื่อสารระหว่างประเทศ', 'นิเทศศาสตร์ / ครีเอทีฟ', 'อาหาร / การโรงแรม / ท่องเที่ยว', 'โลจิสติกส์ / การคมนาคมขนส่ง', 'สุขภาพ / พยาบาล', 'ศึกษาศาสตร์ / ครู', 'เกษตร / นวัตกรรม', 'ยังไม่แน่ใจ'],
+      interest:    ['สนใจ', 'ไม่สนใจ', 'ยังไม่แน่ใจ'],
+      rank:        ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+      effect:      ['มีผล', 'ไม่มีผล', 'ยังไม่แน่ใจ'],
+      changeMind:  ['เปลี่ยนใจ', 'ไม่เปลี่ยนใจ', 'ยังไม่แน่ใจ']
+    };
+
+    // ======================================================================
+    //  ชุดคำถาม — เพิ่ม/ลบ/แก้ข้อความได้ที่นี่ (ทุกข้อบังคับ ยกเว้นข้อที่ใส่ optional: true)
+    //  F(รหัสคอลัมน์, ข้อความคำถาม, ชนิด, ตัวเลือกเสริม)  รหัสคอลัมน์ต้องตรงกับใน Code.gs
+    //  ชนิด: text | email | tel | textarea | select | radio | checks | rating
+    // ======================================================================
+    const F = (id, label, type, o = {}) => ({ id, label, type, ...o });
+
+    const CONSENT = F('pdpaConsent', 'ยินยอมให้สถาบันการจัดการปัญญาภิวัฒน์ เก็บข้อมูลส่วนบุคคลของท่าน (ใช้เฉพาะโครงการภายใต้ศูนย์ PIM Career Academy เท่านั้น)', 'radio', { options: ['ยินยอม', 'ไม่ยินยอม'], box: true });
+    const NAME_ROW = { cols: '.8fr 1fr 1fr 1fr', row: [
+      F('title', 'คำนำหน้า', 'select', { options: OPT.prefix, ph: 'เลือก' }),
+      F('firstName', 'ชื่อจริง (ภาษาไทย)', 'text'),
+      F('lastName', 'นามสกุล (ภาษาไทย)', 'text'),
+      F('nickname', 'ชื่อเล่น (ภาษาไทย)', 'text')
+    ]};
+    const PLAN_PHONE_ROW = { cols: '1fr 1fr', collapse: true, row: [
+      F('studyPlan', 'แผนการเรียน', 'select', { options: OPT.plan, ph: '-- เลือกแผนการเรียน --', other: 'อื่นๆ', otherPh: 'ระบุแผนการเรียนของคุณ' }),
+      F('phone', 'เบอร์โทรศัพท์ (ติดต่อได้)', 'tel', { ph: '08xxxxxxxx' })
+    ]};
+
+    const PREV_PROJECT = F('prevProject', 'ชื่อโครงการที่เคยเข้าร่วม เช่น YCP#258 , ค่ายหุ่นยนต์ , ค่ายภาษา (หากไม่เคยให้ใส่ว่าไม่เคย) เป็นต้น', 'text', { ph: 'เช่น YCP#258 หรือ ไม่เคย' });
+    const TRAVEL = F('travelMethod', 'การเดินทางมายัง ณ สถาบันการจัดการปัญญาภิวัฒน์ (ถนนแจ้งวัฒนะ) จ.นนทบุรี', 'text', { ph: 'เช่น รถไฟฟ้าสายสีชมพู, รถยนต์ส่วนตัว, รถประจำทาง' });
+
+    // ฟอร์มลงทะเบียนสำหรับ ม.6
+    const REG_M6 = [
+      { type: 'school' },
+      F('email', 'ที่อยู่อีเมล', 'email', { ph: 'example@email.com' }),
+      CONSENT,
+      PREV_PROJECT,
+      NAME_ROW,
+      PLAN_PHONE_ROW,
+      TRAVEL,
+      F('futureCareer', 'สนใจประกอบอาชีพอะไรในอนาคต', 'text'),
+      F('facultyMajor', 'จากอาชีพในฝันต้องเข้าศึกษาต่อคณะ-สาขาอะไร ?', 'text'),
+      F('targetUniv', 'หากคุณได้เข้าศึกษาในคณะดังกล่าวคุณอยากเรียนในมหาวิทยาลัย ?', 'text'),
+      F('decisionFactor', 'ปัจจัยไหนหรืออะไรมีผลในการเข้าเรียนต่อในมหาวิทยาลัย ?', 'text', { ph: 'เช่น ค่าเทอม, ทุนการศึกษา, การมีงานทำ, ใกล้บ้าน' }),
+      F('pimInterest', 'สนใจเข้าเรียนที่ "สถาบันการจัดการปัญญาภิวัฒน์" หรือไม่', 'select', { options: OPT.interest, ph: '-- เลือกคำตอบ --' }),
+      F('pimReason', 'เพราะเหตุใดถึงสนใจ / ไม่สนใจเข้าศึกษาต่อที่ "สถาบันการจัดการปัญญาภิวัฒน์"', 'textarea'),
+      F('pimScholarshipPrev', 'เคยสอบชิงทุนการศึกษาของ "สถาบันการจัดการปัญญาภิวัฒน์" หรือไม่ / สาขาใด', 'radio', { options: ['เคยสอบชิงทุน', 'ไม่เคยสอบชิงทุน'], box: true }),
+      F('scholarshipMajor', 'สาขาที่เคยสอบชิงทุน', 'text', { showIf: ['pimScholarshipPrev', 'เคยสอบชิงทุน'] }),
+      { type: 'workshop' }
+    ];
+
+    // ฟอร์มลงทะเบียนสำหรับ ม.4 และ ม.5 (เน้นสำรวจความสนใจ ไม่บังคับให้ตัดสินใจ)
+    const REG_M45 = [
+      { type: 'school' },
+      F('email', 'ที่อยู่อีเมล', 'email', { ph: 'example@email.com' }),
+      CONSENT,
+      PREV_PROJECT,
+      NAME_ROW,
+      PLAN_PHONE_ROW,
+      TRAVEL,
+      { note: 'ส่วนนี้เป็นการสำรวจความสนใจ ไม่มีคำตอบถูกหรือผิด หากยังไม่แน่ใจสามารถเลือก "ยังไม่แน่ใจ" หรือเว้นว่างในข้อที่ไม่บังคับได้' },
+      F('futureCareer', 'อาชีพที่สนใจในอนาคต (ถ้ายังไม่แน่ใจ ตอบว่า "ยังไม่แน่ใจ" ได้)', 'text', { ph: 'เช่น โปรแกรมเมอร์, เชฟ, นักการตลาด หรือ ยังไม่แน่ใจ' }),
+      F('facultyMajor', 'กลุ่มสาขาที่สนใจเรียนต่อ (เลือกได้มากกว่า 1 ข้อ)', 'checks', { options: OPT.fieldGroups, otherPh: 'อื่นๆ (ระบุ) - ไม่บังคับ', box: true, err: 'กรุณาเลือกอย่างน้อย 1 ข้อ หรือระบุในช่องอื่นๆ' }),
+      F('targetUniv', 'มหาวิทยาลัยที่สนใจ (ถ้ามี)', 'text', { optional: true, ph: 'เว้นว่างได้หากยังไม่ได้ตัดสินใจ' }),
+      F('decisionFactor', 'ปัจจัยที่คิดว่าสำคัญในการเลือกมหาวิทยาลัย', 'text', { optional: true, ph: 'เช่น ค่าเทอม, ทุนการศึกษา, การมีงานทำ, ใกล้บ้าน' }),
+      F('pimInterest', 'สนใจรับข้อมูลหลักสูตรและกิจกรรมของ "สถาบันการจัดการปัญญาภิวัฒน์" หรือไม่', 'select', { options: OPT.interestM45, ph: '-- เลือกคำตอบ --' }),
+      { type: 'workshop' }
+    ];
+
+    // แบบประเมินความพึงพอใจ — ถามต่อท้ายฟอร์มลงทะเบียนของทุกระดับชั้น
+    const EVAL = [
+      { section: 'ส่วนที่ 1: ความพึงพอใจต่อการจัดกิจกรรม (5 = มากที่สุด, 1 = น้อยที่สุด)' },
+      F('rateSpeaker', 'วิทยากรมีความรู้ความสามารถในการถ่ายทอดและให้ความรู้ได้อย่างมืออาชีพ', 'rating', { box: true }),
+      F('rateContent', 'เนื้อหาของหลักสูตรทันสมัย ทันเหตุการณ์และเหมาะสมกับผู้เข้าร่วมอบรม', 'rating', { box: true }),
+      F('rateUseful', 'องค์ความรู้สามารถนำไปปรับใช้และเป็นแนวทางการศึกษาต่อได้', 'rating', { box: true }),
+      F('rateService', 'การให้บริการ / อำนวยความสะดวก และการตอบข้อซักถามของเจ้าหน้าที่', 'rating', { box: true }),
+      { section: 'ส่วนที่ 2: ข้อเสนอแนะ' },
+      F('good', 'Good สิ่งดีๆ ของงาน และอยากให้ทำต่อไป', 'text'),
+      F('bad', 'BAD ข้อควรปรับปรุง สิ่งที่ไม่ประทับใจ', 'text'),
+      F('try', 'TRY สิ่งใหม่ๆ สิ่งใดที่อยากให้ทำหลังจากมาวันนี้', 'text'),
+      { section: 'ส่วนที่ 3: ข้อมูลความสนใจศึกษาต่อ' },
+      F('pimRank', 'PIM อยู่ในตัวเลือกของคุณอันดับที่เท่าไร จาก 1-10', 'select', { options: OPT.rank, ph: '-- กรุณาเลือกอันดับ (1 - 10) --' }),
+      F('activityEffect', 'การเข้าร่วมกิจกรรมมีผลต่อการตัดสินใจเข้าศึกษาต่อหรือไม่', 'select', { options: OPT.effect, ph: '-- เลือกคำตอบ --' }),
+      F('evalInterestPIM', 'น้องๆ มีความสนใจเข้าศึกษาต่อที่ PIM หรือไม่', 'select', { options: OPT.interest, ph: '-- เลือกคำตอบ --' }),
+      F('evalInterestReason', 'เพราะเหตุใดถึงสนใจเข้าศึกษาต่อที่ PIM', 'textarea'),
+      F('interestMajor', 'คณะ - สาขา ที่สนใจเข้าศึกษาต่อ PIM', 'text'),
+      F('changeMind', 'ถ้าสัมภาษณ์ได้ทุนแล้วมีมหาวิทยาลัยอื่นโทรมา คุณมีโอกาสเปลี่ยนใจไหม', 'select', { options: OPT.changeMind, ph: '-- เลือกคำตอบ --' }),
+      F('changeReason', 'เพราะเหตุใด (ระบุเหตุผลเลือกได้มากกว่า 1 )', 'text', { ph: 'เช่น ค่าครองชีพ, ชื่อเสียงคณะ, ความสะดวกการเดินทาง, ความพร้อมของอุปกรณ์' }),
+      F('unsure', 'อะไรทำให้ไม่มั่นใจ ? ในการเลือก PIM', 'text'),
+      F('mustChange', 'PIM ต้องเปลี่ยนอะไรถึงจะทำให้เลือก ?', 'text')
+    ];
+
+    // ======================================================================
+    //  โหลดข้อมูลกิจกรรม / บันทึกคำตอบ
+    // ======================================================================
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+    const params = new URLSearchParams(location.hash.slice(1));
+
+    // ลิงก์เว็บแอปของ Google Apps Script (Code.gs) — ถ้าทำให้ใช้งานได้ใหม่แล้วลิงก์เปลี่ยน ให้แก้ที่นี่
+    // เว้นว่าง ('') = โหมดทดลอง ไม่บันทึกข้อมูล
+    const API_URL = 'https://script.google.com/macros/s/AKfycby8Nxpl8kWF4AjD-GNoOpQV1Pxuo9UoU9Oc9yJAzYwwWH1nL7BDO4T0DKhiZHfa8q1v/exec';
+
+    // ส่งคำสั่งไปยัง Apps Script (ใช้ text/plain เพื่อให้เบราว์เซอร์ส่งข้ามโดเมนได้โดยตรง)
+    async function apiPost(action, data) {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, data })
+      });
+      const res = await r.json();
+      if (!res || res.status !== 'success') throw new Error((res && res.message) || 'ระบบขัดข้อง');
+      return res;
+    }
+
+    function normalize(a) {
+      if (!a || typeof a.activityName !== 'string' || !a.activityName) return null;
+      if (a.activityType !== 'by_major' && a.activityType !== 'special_topic') return null;
+      a.schools = Array.isArray(a.schools) ? a.schools.filter(s => s && s.name) : [];
+      a.workshops = (a.workshops && typeof a.workshops === 'object') ? a.workshops : {};
+      return a;
+    }
+
+    // ปกติ: อ่านรหัสกิจกรรมจากลิงก์ (?id=...) แล้วดึงข้อมูลจาก Google Sheet ผ่าน Apps Script
+    // โหมดทดลอง: อ่านข้อมูลกิจกรรมที่ฝังไว้ในลิงก์ (#d=...)
+    async function loadActivity() {
+      try {
+        const id = new URLSearchParams(location.search).get('id');
+        if (API_URL && id) {
+          const r = await fetch(API_URL + '?action=activity&id=' + encodeURIComponent(id));
+          const res = await r.json();
+          return res && res.status === 'success' ? normalize(res.activity) : null;
+        }
+        const d = params.get('d');
+        if (!d || !/^[A-Za-z0-9_-]+$/.test(d)) return null;
+        const bin = atob(d.replace(/-/g, '+').replace(/_/g, '/'));
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        return normalize(JSON.parse(new TextDecoder().decode(bytes)));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // บันทึกลง Google Sheet (คืนค่า null ถ้าเป็นโหมดทดลองซึ่งไม่บันทึก)
+    function save(data) {
+      if (!API_URL || !data.actId) return Promise.resolve(null);
+      return apiPost('register', data);
+    }
+
+    // ======================================================================
+    //  สร้างฟอร์มจากชุดคำถาม
+    // ======================================================================
+    let A = null;      // ข้อมูลกิจกรรม
+    let fields = [];   // ช่องคำถามที่แสดงอยู่ตอนนี้
+
+    function buildField(f) {
+      const wrap = el('div', 'field' + (f.box ? ' boxed' : ''));
+      const grouped = f.type === 'radio' || f.type === 'rating' || f.type === 'checks';
+      const lab = el(grouped ? 'span' : 'label', 'label');
+      lab.textContent = f.label + ' ';
+      if (f.optional) { const o = el('span', 'opt-tag'); o.textContent = '- ไม่บังคับ'; lab.append(o); }
+      else { const req = el('span', 'req'); req.textContent = '*'; lab.append(req); }
+      wrap.append(lab);
+
+      const err = el('p', 'error');
+      const entry = { f, wrap, err, input: null, get: null };
+      const touched = () => { err.classList.remove('show'); if (entry.input) entry.input.classList.remove('invalid'); applyShowIf(); };
+
+      if (f.type === 'checks') {
+        // เลือกได้หลายข้อ + ช่อง "อื่นๆ" รวมคำตอบเป็นข้อความเดียวคั่นด้วยจุลภาค
+        const box = el('div', 'checks');
+        f.options.forEach(o => {
+          const l = el('label');
+          const i = el('input'); i.type = 'checkbox'; i.name = f.id; i.value = o;
+          const s = el('span'); s.textContent = o;
+          l.append(i, s);
+          i.addEventListener('change', touched);
+          box.append(l);
+        });
+        const other = el('input', 'other-input'); other.type = 'text'; other.placeholder = f.otherPh || 'อื่นๆ (ระบุ)';
+        other.setAttribute('aria-label', 'อื่นๆ (ระบุ)');
+        other.addEventListener('input', touched);
+        wrap.append(box, other);
+        entry.get = () => {
+          const v = [...box.querySelectorAll('input:checked')].map(c => c.value);
+          const t = other.value.trim();
+          if (t) v.push(t);
+          return v.join(', ');
+        };
+      } else if (grouped) {
+        const box = el('div', f.type === 'rating' ? 'rating' : 'radios' + (f.stack ? ' stack' : ''));
+        (f.type === 'rating' ? ['1', '2', '3', '4', '5'] : f.options).forEach(o => {
+          const l = el('label');
+          const i = el('input'); i.type = 'radio'; i.name = f.id; i.value = o;
+          const s = el('span'); s.textContent = o;
+          if (f.type === 'rating') l.append(s, i); else l.append(i, s);
+          i.addEventListener('change', touched);
+          box.append(l);
+        });
+        wrap.append(box);
+        entry.get = () => { const c = box.querySelector('input:checked'); return c ? c.value : ''; };
+      } else {
+        let input;
+        if (f.type === 'textarea') {
+          input = el('textarea');
+        } else if (f.type === 'select') {
+          input = el('select');
+          input.add(new Option(f.ph || '-- เลือกคำตอบ --', ''));
+          f.options.forEach(o => input.add(new Option(o, o)));
+        } else {
+          input = el('input');
+          input.type = f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text';
+          if (f.type === 'tel') input.inputMode = 'numeric';
+          if (f.type === 'province') { input.setAttribute('list', 'province-list'); input.autocomplete = 'off'; }
+        }
+        input.id = 'f-' + f.id;
+        lab.htmlFor = input.id;
+        if (f.ph && f.type !== 'select') input.placeholder = f.ph;
+        if (f.readonly) input.readOnly = true;
+        if (f.locked != null) {
+          input.value = f.locked; input.readOnly = true;
+          const lw = el('div', 'locked-wrap');
+          const b = el('span', 'lock-badge'); b.textContent = 'ล็อกอัตโนมัติ';
+          lw.append(input, b);
+          wrap.append(lw);
+        } else {
+          wrap.append(input);
+        }
+        input.addEventListener('input', touched);
+        input.addEventListener('change', touched);
+        entry.input = input;
+        entry.get = () => input.value.trim();
+        // ตัวเลือก "อื่นๆ" ใน dropdown: แสดงช่องให้ระบุ และใช้ข้อความที่ระบุเป็นคำตอบ
+        if (f.type === 'select' && f.other) {
+          const other = el('input', 'other-input'); other.type = 'text'; other.placeholder = f.otherPh || 'โปรดระบุ';
+          other.setAttribute('aria-label', f.otherPh || 'โปรดระบุ');
+          other.hidden = true;
+          other.addEventListener('input', touched);
+          input.addEventListener('change', () => {
+            other.hidden = input.value !== f.other;
+            if (other.hidden) other.value = ''; else other.focus();
+          });
+          wrap.append(other);
+          entry.get = () => input.value === f.other ? other.value.trim() : input.value.trim();
+        }
+      }
+
+      wrap.append(err);
+      fields.push(entry);
+      return wrap;
+    }
+
+    // โรงเรียน + จังหวัด: ถ้าแอดมินกำหนดโรงเรียนไว้ จะล็อก/ให้เลือกจากรายการ และเติมจังหวัดให้เอง
+    function buildSchool(item) {
+      const row = el('div', 'row collapse');
+      const preset = A.schools.length > 0;
+      const label = 'โรงเรียน / สถาบันการศึกษา';
+      let schoolWrap;
+      if (preset && A.schools.length === 1) {
+        schoolWrap = buildField(F('school', label, 'text', { locked: A.schools[0].name }));
+      } else if (preset) {
+        schoolWrap = buildField(F('school', label, 'select', { options: A.schools.map(s => s.name), ph: '-- เลือกโรงเรียน --' }));
+      } else {
+        schoolWrap = buildField(F('school', label, 'text'));
+      }
+      const schoolInput = fields[fields.length - 1].input;
+      const provWrap = buildField(F('province', 'จังหวัด (ของสถานศึกษาปัจจุบัน)', 'province', { readonly: preset, ph: preset ? '' : 'พิมพ์ชื่อจังหวัด' }));
+      const provInput = fields[fields.length - 1].input;
+
+      if (preset) {
+        const sync = () => {
+          const s = A.schools.find(x => x.name === schoolInput.value);
+          provInput.value = s ? (s.province || '') : '';
+        };
+        schoolInput.addEventListener('change', sync);
+        sync();
+      }
+      if (item.provinceFirst) { row.style.setProperty('--cols', '1fr 1fr'); row.append(provWrap, schoolWrap); }
+      else { row.style.setProperty('--cols', '1.4fr 1fr'); row.append(schoolWrap, provWrap); }
+      return row;
+    }
+
+    // เลือก Workshop: แสดงเฉพาะกิจกรรมแบบแยกสาขาวิชา
+    function buildWorkshop() {
+      const majors = Object.keys(A.workshops);
+      if (A.activityType !== 'by_major' || majors.length === 0) return null;
+      return buildField(F('workshop', 'เลือก Workshop ที่ต้องการเข้าร่วม', 'radio', {
+        options: majors.map(m => m + ' : ' + String(A.workshops[m])), stack: true, box: true
+      }));
+    }
+
+    function render(schema) {
+      const host = $('fields');
+      host.innerHTML = '';
+      fields = [];
+      schema.forEach(item => {
+        let node = null;
+        if (item.section) {
+          node = el('p', 'group-title'); node.textContent = item.section;
+        } else if (item.note) {
+          node = el('p', 'note-box'); node.textContent = item.note;
+        } else if (item.type === 'school') {
+          node = buildSchool(item);
+        } else if (item.type === 'workshop') {
+          node = buildWorkshop();
+        } else if (item.row) {
+          node = el('div', 'row' + (item.collapse ? ' collapse' : ''));
+          node.style.setProperty('--cols', item.cols);
+          item.row.forEach(f => node.append(buildField(f)));
+        } else {
+          node = buildField(item);
+        }
+        if (node) host.append(node);
+      });
+      applyShowIf();
+      $('submit-btn').hidden = false;
+    }
+
+    // คำถามที่แสดงตามคำตอบของข้ออื่น (showIf: [รหัสคำถาม, คำตอบ])
+    function applyShowIf() {
+      fields.forEach(x => {
+        if (!x.f.showIf) return;
+        const src = fields.find(y => y.f.id === x.f.showIf[0]);
+        x.wrap.hidden = !(src && src.get() === x.f.showIf[1]);
+      });
+    }
+
+    function validate() {
+      let ok = true;
+      fields.forEach(x => {
+        if (x.wrap.hidden) return;
+        const v = x.get();
+        let msg = '';
+        if (!v) msg = x.f.optional ? '' : (x.f.err || 'กรุณาตอบคำถามข้อนี้');
+        else if (x.f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'รูปแบบอีเมลไม่ถูกต้อง';
+        else if (x.f.type === 'tel' && !/^0\d{8,9}$/.test(v.replace(/[\s-]/g, ''))) msg = 'กรุณากรอกเบอร์โทรศัพท์ 9–10 หลัก ขึ้นต้นด้วย 0';
+        else if (x.f.type === 'province' && !PROVINCES.includes(v)) msg = 'กรุณาเลือกจังหวัดจากรายการ';
+        x.err.textContent = msg;
+        x.err.classList.toggle('show', !!msg);
+        if (x.input) x.input.classList.toggle('invalid', !!msg);
+        if (msg) ok = false;
+      });
+      return ok;
+    }
+
+    function collect() {
+      const data = {
+        actId: A.id || '',
+        activityName: A.activityName,
+        activityType: A.activityType,
+        topicName: A.topicName || '',
+        grade: $('grade').value,
+        submittedAt: new Date().toISOString()
+      };
+      fields.forEach(x => {
+        if (x.wrap.hidden) { data[x.f.id] = ''; return; }
+        let v = x.get();
+        if (x.f.type === 'tel') v = v.replace(/[\s-]/g, '');
+        data[x.f.id] = v;
+      });
+      return data;
+    }
+
+    // ======================================================================
+    //  เริ่มทำงาน
+    // ======================================================================
+    loadActivity().then(a => { A = a; start(); });
+
+    function start() {
+      $('state-loading').hidden = true;
+      if (!A) { $('state-error').hidden = false; return; }
+      $('form-wrap').hidden = false;
+      $('activity-title').textContent = A.activityName;
+      if (A.activityType === 'special_topic' && A.topicName) {
+        $('activity-topic').textContent = 'หัวข้อ: ' + A.topicName;
+        $('activity-topic').hidden = false;
+      }
+      $('province-list').innerHTML = PROVINCES.map(p => `<option value="${p}">`).join('');
+
+      document.title = 'ลงทะเบียน: ' + A.activityName;
+      $('form-badge').textContent = 'ลงทะเบียนเข้าร่วมกิจกรรม';
+      $('submit-btn').textContent = 'ส่งแบบลงทะเบียนและแบบประเมิน';
+      $('grade-wrap').hidden = false;
+      {
+        // เลือกระดับชั้นก่อน แล้วจึงแสดงชุดคำถามของระดับชั้นนั้น
+        $('grade').addEventListener('change', () => {
+          const g = $('grade').value;
+          if (!g) { $('fields').innerHTML = ''; fields = []; $('submit-btn').hidden = true; return; }
+          render([...(g === 'ม.6' ? REG_M6 : REG_M45), ...EVAL]);
+        });
+      }
+
+      $('main-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!validate()) {
+          const first = document.querySelector('.error.show');
+          if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const btn = $('submit-btn');
+        const btnText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'กำลังบันทึกข้อมูล...';
+        try {
+          const res = await save(collect());
+          $('done-title').textContent = 'ลงทะเบียนและส่งแบบประเมินเรียบร้อย';
+          $('done-text').textContent = 'ขอบคุณที่เข้าร่วมกิจกรรม ' + A.activityName;
+          $('done-note').hidden = res !== null;
+          $('form-wrap').hidden = true;
+          $('state-done').hidden = false;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = btnText;
+          alert('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง\n' + (err && err.message ? err.message : ''));
+        }
+      });
+    }
+  </script>
+</body>
+</html>
