@@ -845,8 +845,8 @@
         showWhen: v => pickedMajors(v).length > 0,
         dynLabel: v => 'ทำไมถึงสนใจเข้าเรียนต่อสาขา ' + pickedMajors(v).map(m => m.split(' ')[0]).join(', ') + ' ที่ PIM เพราะเหตุใด'
       }),
-      F('unsure', 'อะไรทำให้ไม่มั่นใจ ? ในการเลือก PIM', 'text', { showWhen: v => v('pimMajor') === NOT_SURE }),
-      F('mustChange', 'PIM ต้องเปลี่ยนอะไรถึงจะทำให้เลือก ?', 'text', { showWhen: v => v('pimMajor') === NOT_SURE })
+      F('unsure', 'อะไรทำให้ไม่มั่นใจ ? ในการเลือกเรียน คณะวิศวกรรมศาสตร์และเทคโนโลยี ที่ PIM', 'text', { showWhen: v => v('pimMajor') === NOT_SURE }),
+      F('mustChange', 'คณะวิศวกรรมศาสตร์และเทคโนโลยี ที่ PIM ต้องเปลี่ยนอะไรถึงจะทำให้เลือกเรียนที่นี่ ?', 'text', { showWhen: v => v('pimMajor') === NOT_SURE })
     ];
 
     // ======================================================================
