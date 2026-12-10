@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Dashboard กิจกรรม | ET Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f1f5f9;
+      --surface: #fff;
+      --accent: #4f46e5;
+      --accent-dark: #4338ca;
+      --accent-soft: #eef2ff;
+      --track: #eef1f6;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 16px 48px; font-family: 'Prompt', sans-serif; color: var(--ink); background: var(--bg); }
+    [hidden] { display: none !important; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    /* ---------- หน้าใส่รหัสผ่าน ---------- */
+    .gate {
+      max-width: 400px; margin: 8vh auto 0; padding: 28px 24px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .08); text-align: center;
+    }
+    .gate img { width: 100%; max-width: 300px; height: auto; margin-bottom: 8px; }
+    .gate h1 { margin: 0 0 4px; font-size: 20px; }
+    .gate p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .gate input {
+      width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; text-align: center;
+      border: 1px solid #cbd5e1; border-radius: 14px;
+    }
+    .gate input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, .18); }
+    .btn {
+      padding: 11px 18px; font: inherit; font-size: 14px; font-weight: 600;
+      color: #fff; background: var(--accent); border: 0; border-radius: 12px; cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .btn.ghost { color: var(--accent-dark); background: var(--accent-soft); }
+    .gate .btn { width: 100%; margin-top: 10px; padding: 13px; font-size: 15px; }
+    .gate .msg { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: var(--danger); }
+
+    /* ---------- ส่วนหัว + ตัวกรอง ---------- */
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .top h1 { margin: 0; font-size: 22px; }
+    .top .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .top .actions { display: flex; gap: 8px; }
+    .filters {
+      display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 10px;
+      padding: 14px; margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    }
+    .filters label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    select {
+      width: 100%; padding: 9px 36px 9px 12px; font: inherit; font-size: 14px; color: var(--ink);
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;
+      border: 1px solid #cbd5e1; border-radius: 12px; appearance: none;
+    }
+
+    /* ---------- ตัวเลขสรุป ---------- */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+    .kpi .k-label { font-size: 12px; color: var(--muted); }
+    .kpi .k-value { margin-top: 2px; font-size: 30px; font-weight: 700; line-height: 1.2; }
+    .kpi .k-note { font-size: 12px; color: var(--muted); }
+
+    /* ---------- การ์ดกราฟ ---------- */
+    .section-title { margin: 26px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); font-size: 16px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .panel { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; min-width: 0; }
+    .panel.wide { grid-column: 1 / -1; }
+    .panel h3 { margin: 0; font-size: 14px; font-weight: 600; }
+    .panel .p-note { margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
+    .empty { padding: 14px 0; font-size: 13px; color: var(--muted); }
+
+    /* แท่งแนวนอน: ชื่อ | แท่ง | ค่า */
+    .bars { display: grid; gap: 2px; }
+    .bar-row {
+      display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; align-items: center; gap: 10px;
+      padding: 4px 6px; margin: 0 -6px; border-radius: 8px; font-size: 13px;
+    }
+    .bar-row:hover { background: #f8fafc; }
+    .bar-row .b-name { overflow-wrap: anywhere; }
+    .bar-row .b-track { height: 14px; background: var(--track); border-radius: 0 4px 4px 0; }
+    .bar-row .b-fill { height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+    .bar-row .b-val { min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bar-row .b-val small { color: var(--muted); font-size: 12px; }
+
+    /* ข้อความตอบ */
+    .quotes { max-height: 280px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+    .quotes li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+    .quotes li:last-child { border-bottom: 0; }
+    .quotes .q-meta { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+
+    /* ตาราง */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* ตารางข้อมูลทั้งหมด (เหมือนในชีต) */
+    .data-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .data-tools input {
+      flex: 1 1 240px; padding: 9px 12px; font: inherit; font-size: 14px;
+      border: 1px solid #cbd5e1; border-radius: 12px;
+    }
+    .data-tools input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, .18); }
+    .data-tools .count { font-size: 12px; color: var(--muted); }
+    .data-scroll { max-height: 560px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .data-scroll table { width: max-content; min-width: 100%; }
+    .data-scroll th { position: sticky; top: 0; z-index: 1; background: #f8fafc; }
+    .data-scroll td { max-width: 280px; vertical-align: top; overflow-wrap: anywhere; }
+    .data-scroll td.nowrap { white-space: nowrap; }
+    .data-scroll tr:hover td { background: #f8fafc; }
+    .live { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #059669; }
+    .live.off { background: #d97706; }
+
+    @media (max-width: 820px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .grid, .filters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== ใส่รหัสผ่าน ==================== -->
+  <form class="gate" id="gate">
+    <img src="logo.png" alt="โลโก้สถาบันการจัดการปัญญาภิวัฒน์ และคณะวิศวกรรมศาสตร์และเทคโนโลยี">
+    <h1>Dashboard กิจกรรม</h1>
+    <p>สำหรับเจ้าหน้าที่ กรุณาใส่รหัสผ่านเพื่อดูข้อมูล</p>
+    <input type="password" id="passcode" placeholder="รหัสผ่าน" autocomplete="current-password" aria-label="รหัสผ่าน" required />
+    <button type="submit" class="btn" id="gate-btn">เข้าสู่ Dashboard</button>
+    <p class="msg" id="gate-msg" role="alert"></p>
+  </form>
+
+  <!-- ==================== Dashboard ==================== -->
+  <div class="wrap" id="dash" hidden>
+    <div class="top">
+      <div>
+        <h1>Dashboard กิจกรรม</h1>
+        <p class="sub" id="updated"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="refresh">รีเฟรชข้อมูล</button>
+        <button type="button" class="btn ghost" id="logout">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div><label for="f-activity">กิจกรรม</label><select id="f-activity"></select></div>
+      <div><label for="f-grade">ระดับชั้น</label><select id="f-grade"></select></div>
+      <div><label for="f-school">โรงเรียน</label><select id="f-school"></select></div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <h2 class="section-title">ผู้ลงทะเบียน</h2>
+    <div class="grid">
+      <div class="panel wide"><h3>จำนวนผู้ลงทะเบียนแยกตามกิจกรรม</h3><p class="p-note">นับตามตัวกรองระดับชั้นและโรงเรียน</p><div class="table-scroll" id="t-activity"></div></div>
+      <div class="panel"><h3>ระดับชั้น</h3><p class="p-note">จำนวนคน และร้อยละของผู้ลงทะเบียน</p><div id="c-grade"></div></div>
+      <div class="panel"><h3>แผนการเรียน</h3><p class="p-note">จำนวนคน และร้อยละของผู้ลงทะเบียน</p><div id="c-plan"></div></div>
+      <div class="panel"><h3>โรงเรียน</h3><p class="p-note">10 อันดับแรก</p><div id="c-school"></div></div>
+      <div class="panel"><h3>จังหวัดของสถานศึกษา</h3><p class="p-note">10 อันดับแรก</p><div id="c-province"></div></div>
+    </div>
+
+    <h2 class="section-title">ความสนใจศึกษาต่อ</h2>
+    <div class="grid">
+      <div class="panel wide"><h3>สาขาที่สนใจเรียนต่อ</h3><p class="p-note">เลือกได้มากกว่า 1 สาขา ร้อยละคิดจากจำนวนผู้ลงทะเบียน จึงรวมกันเกิน 100% ได้</p><div id="c-major"></div></div>
+      <div class="panel"><h3>รู้จักคณะมากขึ้นหลังเข้าร่วมกิจกรรม</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-know"></div></div>
+      <div class="panel"><h3>ความสนใจต่อ PIM</h3><p class="p-note">ม.4–5 ถามเรื่องรับข้อมูลหลักสูตร ม.6 ถามเรื่องเข้าเรียน</p><div id="c-interest"></div></div>
+      <div class="panel"><h3>เคยสอบชิงทุน PIM (เฉพาะ ม.6)</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-scholar"></div></div>
+      <div class="panel"><h3>สนใจสมัครสอบชิงทุน (ม.6 ที่ไม่เคยสอบ)</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-scholar-int"></div></div>
+    </div>
+
+    <h2 class="section-title">แบบประเมินความพึงพอใจ</h2>
+    <div class="grid">
+      <div class="panel wide"><h3>คะแนนเฉลี่ยรายข้อ</h3><p class="p-note">คะแนนเต็ม 5 (5 = มากที่สุด)</p><div id="c-rating"></div></div>
+      <div class="panel"><h3>Good — สิ่งดีๆ ของงาน</h3><p class="p-note" id="n-good"></p><ul class="quotes" id="q-good"></ul></div>
+      <div class="panel"><h3>BAD — ข้อควรปรับปรุง</h3><p class="p-note" id="n-bad"></p><ul class="quotes" id="q-bad"></ul></div>
+      <div class="panel"><h3>TRY — สิ่งที่อยากให้ทำ</h3><p class="p-note" id="n-try"></p><ul class="quotes" id="q-try"></ul></div>
+      <div class="panel"><h3>เหตุผลที่สนใจสาขาที่เลือก</h3><p class="p-note" id="n-majorReason"></p><ul class="quotes" id="q-majorReason"></ul></div>
+      <div class="panel"><h3>สิ่งที่ทำให้ไม่มั่นใจในการเลือกเรียน</h3><p class="p-note" id="n-unsure"></p><ul class="quotes" id="q-unsure"></ul></div>
+      <div class="panel"><h3>สิ่งที่คณะควรเปลี่ยน</h3><p class="p-note" id="n-mustChange"></p><ul class="quotes" id="q-mustChange"></ul></div>
+    </div>
+
+    <h2 class="section-title">ข้อมูลทั้งหมด</h2>
+    <div class="panel">
+      <h3>ตารางข้อมูลผู้ลงทะเบียนและแบบประเมิน</h3>
+      <p class="p-note">แสดงตามตัวกรองด้านบน เรียงจากล่าสุด มีข้อมูลส่วนบุคคล โปรดระวังเมื่อเปิดหน้าจอในที่สาธารณะ</p>
+      <div class="data-tools">
+        <input type="search" id="data-search" placeholder="ค้นหาในตาราง เช่น ชื่อ โรงเรียน เบอร์โทร" aria-label="ค้นหาในตาราง" />
+        <span class="count" id="data-count"></span>
+      </div>
+      <div class="data-scroll" id="data-table"></div>
+    </div>
+  </div>
+
+  <script>
+    // ลิงก์เว็บแอปของ Google Apps Script (Code.gs) — ต้องตรงกับใน index.html
+    const API_URL = 'https://script.google.com/macros/s/AKfycby8Nxpl8kWF4AjD-GNoOpQV1Pxuo9UoU9Oc9yJAzYwwWH1nL7BDO4T0DKhiZHfa8q1v/exec';
+
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const fmt = (n) => n.toLocaleString('th-TH');
+
+    let DATA = { rows: [], activities: [], columns: [], generatedAt: '' };
+    let lastKey = '';       // ใช้ตรวจว่าข้อมูลเปลี่ยนหรือไม่ จะวาดใหม่เฉพาะเมื่อเปลี่ยน
+    const REFRESH_MS = 10000; // อัปเดตอัตโนมัติทุก 10 วินาที
+    let passcode = '';
+
+    // จำรหัสผ่านไว้ในเบราว์เซอร์เครื่องนี้ จนกว่าจะกด "ออกจากระบบ"
+    const store = {
+      get() { try { return localStorage.getItem('et-dash-pass') || ''; } catch (e) { return ''; } },
+      set(v) { try { v ? localStorage.setItem('et-dash-pass', v) : localStorage.removeItem('et-dash-pass'); } catch (e) {} }
+    };
+
+    async function fetchData(pass) {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'dashboard', data: { passcode: pass } })
+      });
+      const res = await r.json();
+      if (!res || res.status !== 'success') {
+        const err = new Error((res && res.message) || 'ระบบขัดข้อง');
+        err.badPasscode = !!(res && res.code === 'bad_passcode');
+        throw err;
+      }
+      return res;
+    }
+
+    async function login(pass, silent) {
+      const btn = $('gate-btn');
+      btn.disabled = true; btn.textContent = 'กำลังโหลดข้อมูล...';
+      $('gate-msg').textContent = '';
+      try {
+        applyData(await fetchData(pass), false);
+        passcode = pass;
+        store.set(pass);
+        $('gate').hidden = true;
+        $('dash').hidden = false;
+        startAutoRefresh();
+      } catch (err) {
+        if (err.badPasscode) store.set('');
+        if (!silent) $('gate-msg').textContent = err instanceof TypeError
+          ? 'เชื่อมต่อระบบไม่ได้ ตรวจว่า Apps Script ทำให้ใช้งานได้เป็นเวอร์ชันล่าสุดแล้ว'
+          : err.message;
+      } finally {
+        btn.disabled = false; btn.textContent = 'เข้าสู่ Dashboard';
+      }
+    }
+
+    $('gate').addEventListener('submit', (e) => { e.preventDefault(); login($('passcode').value); });
+    $('logout').addEventListener('click', () => { store.set(''); location.reload(); });
+    // นำข้อมูลชุดใหม่มาแสดง — วาดหน้าใหม่เฉพาะเมื่อข้อมูลเปลี่ยน (ไม่ให้ตารางเลื่อนกลับเองทุก 10 วินาที)
+    function applyData(res, keepFilters) {
+      const key = JSON.stringify([res.rows, res.activities]);
+      DATA = res;
+      if (key !== lastKey) {
+        lastKey = key;
+        buildFilters(keepFilters);
+        render();
+      }
+      setStatus(true);
+    }
+
+    function setStatus(ok) {
+      const u = $('updated');
+      u.textContent = '';
+      u.append(el('span', 'live' + (ok ? '' : ' off')),
+        ok ? 'อัปเดตอัตโนมัติทุก 10 วินาที · ข้อมูล ณ ' + DATA.generatedAt
+           : 'เชื่อมต่อไม่ได้ชั่วคราว กำลังลองใหม่ · ข้อมูล ณ ' + DATA.generatedAt);
+    }
+
+    let loading = false;
+    async function refresh(manual) {
+      if (loading) return;
+      loading = true;
+      const b = $('refresh');
+      if (manual) { b.disabled = true; b.textContent = 'กำลังโหลด...'; }
+      try {
+        applyData(await fetchData(passcode), true);
+      } catch (err) {
+        if (err.badPasscode) { store.set(''); location.reload(); return; }  // รหัสผ่านถูกเปลี่ยน
+        setStatus(false);
+        if (manual) alert('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
+      } finally {
+        loading = false;
+        if (manual) { b.disabled = false; b.textContent = 'รีเฟรชข้อมูล'; }
+      }
+    }
+    $('refresh').addEventListener('click', () => refresh(true));
+
+    // อัปเดตเองทุก 10 วินาที — หยุดชั่วคราวเมื่อแท็บถูกซ่อน เพื่อไม่ให้ใช้โควตา Apps Script โดยไม่จำเป็น
+    let timer = null;
+    function startAutoRefresh() {
+      if (timer) return;
+      timer = setInterval(() => { if (!document.hidden) refresh(false); }, REFRESH_MS);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+    }
+
+    // ---------- ตัวกรอง ----------
+    function fillSelect(sel, allLabel, options, keep) {
+      const prev = keep ? sel.value : '';
+      sel.innerHTML = '';
+      sel.add(new Option(allLabel, ''));
+      options.forEach(o => sel.add(new Option(o.label, o.value)));
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function buildFilters(keep) {
+      const acts = new Map();
+      DATA.activities.forEach(a => acts.set(a.id, a.name));
+      DATA.rows.forEach(r => { if (!acts.has(r.actId)) acts.set(r.actId, r.actName); });
+      fillSelect($('f-activity'), 'ทุกกิจกรรม', [...acts].map(([value, label]) => ({ value, label })), keep);
+      fillSelect($('f-grade'), 'ทุกระดับชั้น', ['ม.4', 'ม.5', 'ม.6'].map(g => ({ value: g, label: g })), keep);
+      buildSchoolFilter(keep);
+    }
+
+    // รายชื่อโรงเรียนขึ้นตามกิจกรรมที่เลือก
+    function buildSchoolFilter(keep) {
+      const act = $('f-activity').value;
+      const schools = [...new Set(DATA.rows.filter(r => !act || r.actId === act).map(r => r.school).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+      fillSelect($('f-school'), 'ทุกโรงเรียน', schools.map(s => ({ value: s, label: s })), keep);
+    }
+
+    $('f-activity').addEventListener('change', () => { buildSchoolFilter(true); render(); });
+    $('f-grade').addEventListener('change', render);
+    $('f-school').addEventListener('change', render);
+
+    // ---------- คำนวณ ----------
+    // นับจำนวนตามคำตอบ (multi = คำตอบหลายข้อคั่นด้วยจุลภาค) เรียงจากมากไปน้อย
+    function tally(rows, key, multi) {
+      const m = new Map();
+      rows.forEach(r => {
+        const v = (r[key] || '').trim();
+        if (!v) return;
+        (multi ? v.split(', ') : [v]).forEach(x => { x = x.trim(); if (x) m.set(x, (m.get(x) || 0) + 1); });
+      });
+      return [...m].sort((a, b) => b[1] - a[1]);
+    }
+    const answered = (rows, key) => rows.filter(r => (r[key] || '').trim()).length;
+
+    // ---------- วาดแท่ง ----------
+    // entries: [[ชื่อ, ค่า]]  base: ฐานคิดร้อยละ  max: ค่าที่แท่งเต็ม  valueText: ข้อความค่า
+    function bars(host, entries, opt) {
+      host.innerHTML = '';
+      if (!entries.length) { host.append(el('p', 'empty', 'ยังไม่มีข้อมูล')); return; }
+      const max = opt.max || Math.max(...entries.map(e => e[1]));
+      const box = el('div', 'bars');
+      box.setAttribute('role', 'list');
+      entries.forEach(([name, value]) => {
+        const text = opt.valueText ? opt.valueText(value) : fmt(value);
+        const pct = opt.base ? ' (' + (value / opt.base * 100).toFixed(1) + '%)' : '';
+        const row = el('div', 'bar-row');
+        row.setAttribute('role', 'listitem');
+        row.title = name + ': ' + text + (opt.unit || '') + pct;
+        const track = el('div', 'b-track');
+        const fill = el('div', 'b-fill');
+        fill.style.width = (max ? Math.max(0, value / max * 100) : 0) + '%';
+        track.append(fill);
+        const val = el('div', 'b-val', text);
+        if (pct) val.append(el('small', '', pct));
+        row.append(el('div', 'b-name', name), track, val);
+        box.append(row);
+      });
+      host.append(box);
+    }
+
+    function quotes(key, rows) {
+      const list = rows.filter(r => (r[key] || '').trim() && r[key].trim() !== '-')
+        .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+      const host = $('q-' + key);
+      host.innerHTML = '';
+      $('n-' + key).textContent = list.length ? fmt(list.length) + ' คำตอบ' + (list.length > 100 ? ' (แสดง 100 คำตอบล่าสุด)' : '') : '';
+      if (!list.length) { host.append(el('li', 'empty', 'ยังไม่มีข้อมูล')); return; }
+      list.slice(0, 100).forEach(r => {
+        const li = el('li', '', r[key].trim());
+        li.append(el('span', 'q-meta', [r.grade, r.school, r.actName].filter(Boolean).join(' · ')));
+        host.append(li);
+      });
+    }
+
+    // ---------- แสดงผล ----------
+    function render() {
+      const act = $('f-activity').value, grade = $('f-grade').value, school = $('f-school').value;
+      const byGS = DATA.rows.filter(r => (!grade || r.grade === grade) && (!school || r.school === school));
+      const rows = byGS.filter(r => !act || r.actId === act);
+      const n = rows.length;
+
+
+      // ตัวเลขสรุป
+      const RATE = [
+        ['rateSpeaker', 'วิทยากรถ่ายทอดความรู้ได้อย่างมืออาชีพ'],
+        ['rateContent', 'เนื้อหาทันสมัยและเหมาะกับผู้เข้าร่วม'],
+        ['rateUseful', 'นำไปปรับใช้และเป็นแนวทางศึกษาต่อได้'],
+        ['rateService', 'การให้บริการและตอบข้อซักถามของเจ้าหน้าที่']
+      ];
+      const avg = (key) => {
+        const v = rows.map(r => Number(r[key])).filter(x => x >= 1 && x <= 5);
+        return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+      };
+      const avgs = RATE.map(([k, label]) => [label, avg(k)]).filter(e => e[1] !== null);
+      const overall = avgs.length ? avgs.reduce((a, e) => a + e[1], 0) / avgs.length : null;
+      const consent = rows.filter(r => r.pdpaConsent === 'ยินยอม').length;
+
+      const kpis = [
+        ['ผู้ลงทะเบียน', fmt(n), 'คน'],
+        ['กิจกรรม', fmt(act ? 1 : new Set([...DATA.activities.map(a => a.id), ...DATA.rows.map(r => r.actId)]).size), act ? 'ที่เลือก' : 'ทั้งหมดในระบบ'],
+        ['โรงเรียน', fmt(new Set(rows.map(r => r.school).filter(Boolean)).size), 'แห่ง'],
+        ['ความพึงพอใจเฉลี่ย', overall === null ? '–' : overall.toFixed(2), 'จากคะแนนเต็ม 5'],
+      ];
+      $('kpis').innerHTML = '';
+      kpis.forEach(([label, value, note]) => {
+        const k = el('div', 'kpi');
+        k.append(el('div', 'k-label', label), el('div', 'k-value', value), el('div', 'k-note', note));
+        $('kpis').append(k);
+      });
+
+      // ตารางกิจกรรม (ใช้ตัวกรองระดับชั้น/โรงเรียน แต่แสดงทุกกิจกรรม)
+      const names = new Map();
+      DATA.activities.forEach(a => names.set(a.id, { name: a.name, created: a.createdAt, topic: a.topicName, type: a.type }));
+      byGS.forEach(r => { if (!names.has(r.actId)) names.set(r.actId, { name: r.actName, created: '', topic: r.topicName, type: '' }); });
+      const tHost = $('t-activity');
+      tHost.innerHTML = '';
+      if (!names.size) tHost.append(el('p', 'empty', 'ยังไม่มีกิจกรรม'));
+      else {
+        const table = el('table');
+        const head = el('tr');
+        [['กิจกรรม'], ['รูปแบบ'], ['วันที่สร้าง'], ['ม.4', 'num'], ['ม.5', 'num'], ['ม.6', 'num'], ['รวม', 'num']].forEach(([t, c]) => head.append(el('th', c || '', t)));
+        table.append(head);
+        [...names].filter(([id]) => !act || id === act).forEach(([id, a]) => {
+          const rs = byGS.filter(r => r.actId === id);
+          const tr = el('tr');
+          tr.append(el('td', '', a.name + (a.topic ? ' — ' + a.topic : '')), el('td', '', a.type || '–'), el('td', '', (a.created || '–').slice(0, 10)));
+          ['ม.4', 'ม.5', 'ม.6'].forEach(g => tr.append(el('td', 'num', fmt(rs.filter(r => r.grade === g).length))));
+          tr.append(el('td', 'num', fmt(rs.length)));
+          table.append(tr);
+        });
+        tHost.append(table);
+      }
+
+      // ผู้ลงทะเบียน
+      const gradeCount = ['ม.4', 'ม.5', 'ม.6'].map(g => [g, rows.filter(r => r.grade === g).length]).filter(e => e[1] > 0);
+      bars($('c-grade'), gradeCount, { base: n, unit: ' คน' });
+      bars($('c-plan'), tally(rows, 'studyPlan'), { base: n, unit: ' คน' });
+      bars($('c-school'), tally(rows, 'school').slice(0, 10), { base: n, unit: ' คน' });
+      bars($('c-province'), tally(rows, 'province').slice(0, 10), { base: n, unit: ' คน' });
+
+      // ความสนใจ
+      bars($('c-major'), tally(rows, 'pimMajor', true), { base: answered(rows, 'pimMajor'), unit: ' คน' });
+      bars($('c-know'), tally(rows, 'knowMore'), { base: answered(rows, 'knowMore'), unit: ' คน' });
+      bars($('c-interest'), tally(rows, 'pimInterest'), { base: answered(rows, 'pimInterest'), unit: ' คน' });
+      bars($('c-scholar'), tally(rows, 'pimScholarshipPrev'), { base: answered(rows, 'pimScholarshipPrev'), unit: ' คน' });
+      bars($('c-scholar-int'), tally(rows, 'scholarshipInterest'), { base: answered(rows, 'scholarshipInterest'), unit: ' คน' });
+
+      // แบบประเมิน
+      bars($('c-rating'), avgs, { max: 5, valueText: v => v.toFixed(2), unit: ' / 5' });
+      ['good', 'bad', 'try', 'majorReason', 'unsure', 'mustChange'].forEach(k => quotes(k, rows));
+
+      filteredRows = rows;
+      renderTable();
+    }
+
+    // ---------- ตารางข้อมูลทั้งหมด ----------
+    let filteredRows = [];
+    const NOWRAP = ['timestamp', 'actId', 'grade', 'email', 'phone', 'lineId', 'title', 'firstName', 'lastName', 'nickname'];
+
+    function renderTable() {
+      const host = $('data-table');
+      const keepTop = host.scrollTop, keepLeft = host.scrollLeft;
+      const q = $('data-search').value.trim().toLowerCase();
+      const cols = DATA.columns || [];
+      let rows = filteredRows.slice().sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+      if (q) rows = rows.filter(r => cols.some(c => String(r[c[0]] || '').toLowerCase().includes(q)));
+
+      $('data-count').textContent = fmt(rows.length) + ' แถว' + (q ? ' (จาก ' + fmt(filteredRows.length) + ')' : '');
+      host.innerHTML = '';
+      if (!rows.length) { host.append(el('p', 'empty', q ? 'ไม่พบข้อมูลที่ค้นหา' : 'ยังไม่มีข้อมูล')); host.lastChild.style.padding = '14px'; return; }
+
+      const table = el('table');
+      const head = el('tr');
+      head.append(el('th', 'num', '#'));
+      cols.forEach(c => head.append(el('th', '', c[1])));
+      const thead = el('thead'); thead.append(head);
+      const tbody = el('tbody');
+      rows.forEach((r, i) => {
+        const tr = el('tr');
+        tr.append(el('td', 'num', String(rows.length - i)));
+        cols.forEach(c => tr.append(el('td', NOWRAP.includes(c[0]) ? 'nowrap' : '', r[c[0]] || '')));
+        tbody.append(tr);
+      });
+      table.append(thead, tbody);
+      host.append(table);
+      host.scrollTop = keepTop; host.scrollLeft = keepLeft;
+    }
+    $('data-search').addEventListener('input', renderTable);
+
+    // เปิดหน้าอีกครั้ง: ใช้รหัสผ่านที่จำไว้
+    const saved = store.get();
+    if (saved) login(saved, true);
+  </script>
+</body>
+</html>
