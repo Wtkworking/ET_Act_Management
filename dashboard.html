@@ -83,18 +83,27 @@
     .panel .p-note { margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
     .empty { padding: 14px 0; font-size: 13px; color: var(--muted); }
 
-    /* แท่งแนวนอน: ชื่อ | แท่ง | ค่า */
-    .bars { display: grid; gap: 2px; }
-    .bar-row {
-      display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; align-items: center; gap: 10px;
-      padding: 4px 6px; margin: 0 -6px; border-radius: 8px; font-size: 13px;
-    }
-    .bar-row:hover { background: #f8fafc; }
-    .bar-row .b-name { overflow-wrap: anywhere; }
-    .bar-row .b-track { height: 14px; background: var(--track); border-radius: 0 4px 4px 0; }
-    .bar-row .b-fill { height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
-    .bar-row .b-val { min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .bar-row .b-val small { color: var(--muted); font-size: 12px; }
+    /* กราฟแท่งแนวตั้ง (เปรียบเทียบปริมาณ) — แต่ละหัวข้อใช้สีของตัวเองผ่าน --c */
+    .vbars-scroll { overflow-x: auto; padding-bottom: 2px; }
+    .vbars { display: flex; align-items: flex-start; gap: 8px; min-width: min-content; }
+    .vcol { flex: 1 1 0; min-width: 52px; max-width: 150px; display: flex; flex-direction: column; align-items: center; border-radius: 8px; }
+    .vcol:hover { background: #f8fafc; }
+    .v-plot { width: 100%; height: 190px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid #cbd5e1; }
+    .v-val { margin-bottom: 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; line-height: 1.2; }
+    .v-val small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+    .v-bar { width: min(46px, 64%); min-height: 2px; background: var(--c, var(--accent)); border-radius: 4px 4px 0 0; }
+    .v-name { margin-top: 6px; padding: 0 2px; font-size: 12px; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+
+    /* กราฟวงกลม (สัดส่วน) + คำอธิบายสีพร้อมตัวเลข */
+    .pie-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; }
+    .pie-wrap svg { width: 170px; height: 170px; flex: none; }
+    .pie-wrap svg path, .pie-wrap svg circle { stroke: #fff; stroke-width: 2; }
+    .legend { flex: 1 1 170px; display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+    .legend li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; }
+    .legend .sw { width: 12px; height: 12px; border-radius: 3px; }
+    .legend .l-name { overflow-wrap: anywhere; }
+    .legend .l-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .legend .l-val small { color: var(--muted); font-size: 12px; }
 
     /* ข้อความตอบ */
     .quotes { max-height: 280px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
@@ -168,15 +177,15 @@
     <h2 class="section-title">ผู้ลงทะเบียน</h2>
     <div class="grid">
       <div class="panel wide"><h3>จำนวนผู้ลงทะเบียนแยกตามกิจกรรม</h3><p class="p-note">นับตามตัวกรองระดับชั้นและโรงเรียน</p><div class="table-scroll" id="t-activity"></div></div>
-      <div class="panel"><h3>ระดับชั้น</h3><p class="p-note">จำนวนคน และร้อยละของผู้ลงทะเบียน</p><div id="c-grade"></div></div>
-      <div class="panel"><h3>แผนการเรียน</h3><p class="p-note">จำนวนคน และร้อยละของผู้ลงทะเบียน</p><div id="c-plan"></div></div>
-      <div class="panel"><h3>โรงเรียน</h3><p class="p-note">10 อันดับแรก</p><div id="c-school"></div></div>
-      <div class="panel"><h3>จังหวัดของสถานศึกษา</h3><p class="p-note">10 อันดับแรก</p><div id="c-province"></div></div>
+      <div class="panel"><h3>สัดส่วนระดับชั้น</h3><p class="p-note">จำนวนคน และร้อยละของผู้ลงทะเบียน</p><div id="c-grade"></div></div>
+      <div class="panel"><h3>สัดส่วนแผนการเรียน</h3><p class="p-note">จำนวนคน และร้อยละของผู้ลงทะเบียน</p><div id="c-plan"></div></div>
+      <div class="panel wide"><h3>จำนวนผู้ลงทะเบียนแยกตามโรงเรียน</h3><p class="p-note">10 อันดับแรก (คน)</p><div id="c-school"></div></div>
+      <div class="panel wide"><h3>จำนวนผู้ลงทะเบียนแยกตามจังหวัดของสถานศึกษา</h3><p class="p-note">10 อันดับแรก (คน)</p><div id="c-province"></div></div>
     </div>
 
     <h2 class="section-title">ความสนใจศึกษาต่อ</h2>
     <div class="grid">
-      <div class="panel wide"><h3>สาขาที่สนใจเรียนต่อ</h3><p class="p-note">เลือกได้มากกว่า 1 สาขา ร้อยละคิดจากจำนวนผู้ลงทะเบียน จึงรวมกันเกิน 100% ได้</p><div id="c-major"></div></div>
+      <div class="panel wide"><h3>จำนวนผู้สนใจแต่ละสาขา</h3><p class="p-note">เลือกได้มากกว่า 1 สาขา ร้อยละคิดจากจำนวนผู้ตอบ จึงรวมกันเกิน 100% ได้</p><div id="c-major"></div></div>
       <div class="panel"><h3>รู้จักคณะมากขึ้นหลังเข้าร่วมกิจกรรม</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-know"></div></div>
       <div class="panel"><h3>ความสนใจต่อ PIM</h3><p class="p-note">ม.4–5 ถามเรื่องรับข้อมูลหลักสูตร ม.6 ถามเรื่องเข้าเรียน</p><div id="c-interest"></div></div>
       <div class="panel"><h3>เคยสอบชิงทุน PIM (เฉพาะ ม.6)</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-scholar"></div></div>
@@ -352,30 +361,111 @@
     }
     const answered = (rows, key) => rows.filter(r => (r[key] || '').trim()).length;
 
-    // ---------- วาดแท่ง ----------
-    // entries: [[ชื่อ, ค่า]]  base: ฐานคิดร้อยละ  max: ค่าที่แท่งเต็ม  valueText: ข้อความค่า
-    function bars(host, entries, opt) {
+    // ---------- สี ----------
+    // สีของกราฟแท่ง: หัวข้อละสี
+    const BAR_COLOR = { school: '#257de0', province: '#00b894', major: '#6a4ce2', rating: '#f47230' };
+    // สีของชิ้นกราฟวงกลม: เรียงตามลำดับตัวเลือกที่กำหนดไว้ (สีผูกกับตัวเลือก ไม่เปลี่ยนเมื่อกรองข้อมูล)
+    const PIE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'];
+    const OTHER_COLOR = '#94a3b8';
+    const PIE_ORDER = {
+      grade: ['ม.4', 'ม.5', 'ม.6'],
+      plan: ['วิทย์-คณิต', 'วิทย์-คอม', 'ศิลป์-คำนวณ', 'ศิลป์-ภาษา', 'ศิลป์-สังคม (ไทย-สังคม)', 'ศิลป์-ทั่วไป'],
+      know: ['รู้จักมากขึ้น', 'รู้จักเท่าเดิม', 'ยังไม่แน่ใจ'],
+      interest: ['สนใจ', 'ยังไม่แน่ใจ', 'ไม่สนใจ'],
+      scholar: ['เคยสอบชิงทุน', 'ไม่เคยสอบชิงทุน'],
+      scholarInt: ['สนใจ', 'ยังไม่แน่ใจ', 'ไม่สนใจ']
+    };
+    // คำตอบที่นับรวมเป็นตัวเลือกเดียวกัน
+    const ALIAS = { 'ยังไม่แน่ใจ / ขอดูข้อมูลก่อน': 'ยังไม่แน่ใจ' };
+
+    // ---------- กราฟแท่งแนวตั้ง: ใช้เปรียบเทียบปริมาณ ----------
+    // entries: [[ชื่อ, ค่า]]  opt: color, base (ฐานร้อยละ), max (ค่าที่แท่งเต็ม), valueText, unit, short (ชื่อย่อใต้แท่ง)
+    function vbars(host, entries, opt) {
       host.innerHTML = '';
       if (!entries.length) { host.append(el('p', 'empty', 'ยังไม่มีข้อมูล')); return; }
+      const PLOT = 140; // ความสูงสูงสุดของแท่ง (px)
       const max = opt.max || Math.max(...entries.map(e => e[1]));
-      const box = el('div', 'bars');
+      const box = el('div', 'vbars');
       box.setAttribute('role', 'list');
+      box.style.setProperty('--c', opt.color);
       entries.forEach(([name, value]) => {
         const text = opt.valueText ? opt.valueText(value) : fmt(value);
-        const pct = opt.base ? ' (' + (value / opt.base * 100).toFixed(1) + '%)' : '';
-        const row = el('div', 'bar-row');
-        row.setAttribute('role', 'listitem');
-        row.title = name + ': ' + text + (opt.unit || '') + pct;
-        const track = el('div', 'b-track');
-        const fill = el('div', 'b-fill');
-        fill.style.width = (max ? Math.max(0, value / max * 100) : 0) + '%';
-        track.append(fill);
-        const val = el('div', 'b-val', text);
+        const pct = opt.base ? (value / opt.base * 100).toFixed(1) + '%' : '';
+        const col = el('div', 'vcol');
+        col.setAttribute('role', 'listitem');
+        col.title = name + ': ' + text + (opt.unit || '') + (pct ? ' (' + pct + ')' : '');
+        const plot = el('div', 'v-plot');
+        const val = el('div', 'v-val', text);
         if (pct) val.append(el('small', '', pct));
-        row.append(el('div', 'b-name', name), track, val);
-        box.append(row);
+        const bar = el('div', 'v-bar');
+        bar.style.height = (max ? Math.max(0, value / max * PLOT) : 0) + 'px';
+        plot.append(val, bar);
+        col.append(plot, el('div', 'v-name', opt.short ? opt.short(name) : name));
+        box.append(col);
       });
-      host.append(box);
+      const scroll = el('div', 'vbars-scroll');
+      scroll.append(box);
+      host.append(scroll);
+    }
+
+    // ---------- กราฟวงกลม: ใช้แสดงสัดส่วนของทั้งหมด ----------
+    // order: ลำดับตัวเลือก (กำหนดสี)  คำตอบนอกรายการรวมเป็น "อื่นๆ"
+    function pie(host, rows, key, order) {
+      host.innerHTML = '';
+      const counts = new Map(order.map(o => [o, 0]));
+      let other = 0, total = 0;
+      rows.forEach(r => {
+        let v = (r[key] || '').trim();
+        if (!v) return;
+        v = ALIAS[v] || v;
+        total++;
+        if (counts.has(v)) counts.set(v, counts.get(v) + 1); else other++;
+      });
+      if (!total) { host.append(el('p', 'empty', 'ยังไม่มีข้อมูล')); return; }
+      const parts = order.map((name, i) => ({ name, value: counts.get(name), color: PIE_COLORS[i % PIE_COLORS.length] }));
+      if (other) parts.push({ name: 'อื่นๆ', value: other, color: OTHER_COLOR });
+      const shown = parts.filter(p => p.value > 0);
+
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 170 170');
+      svg.setAttribute('role', 'img');
+      const label = p => p.name + ': ' + fmt(p.value) + ' คน (' + (p.value / total * 100).toFixed(1) + '%)';
+      svg.setAttribute('aria-label', shown.map(label).join(', '));
+      const R = 82, C = 85;
+      let angle = -Math.PI / 2;
+      shown.forEach(p => {
+        let node;
+        if (shown.length === 1) {
+          node = document.createElementNS(NS, 'circle');
+          node.setAttribute('cx', C); node.setAttribute('cy', C); node.setAttribute('r', R);
+        } else {
+          const a2 = angle + p.value / total * Math.PI * 2;
+          const x1 = C + R * Math.cos(angle), y1 = C + R * Math.sin(angle);
+          const x2 = C + R * Math.cos(a2), y2 = C + R * Math.sin(a2);
+          node = document.createElementNS(NS, 'path');
+          node.setAttribute('d', `M${C},${C} L${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R} 0 ${a2 - angle > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z`);
+          angle = a2;
+        }
+        node.setAttribute('fill', p.color);
+        const t = document.createElementNS(NS, 'title'); t.textContent = label(p);
+        node.append(t);
+        svg.append(node);
+      });
+
+      // คำอธิบายสี: แสดงทุกตัวเลือกที่มีคนตอบ พร้อมจำนวนและร้อยละ
+      const legend = el('ul', 'legend');
+      shown.forEach(p => {
+        const li = el('li');
+        const sw = el('span', 'sw'); sw.style.background = p.color;
+        const val = el('span', 'l-val', fmt(p.value) + ' ');
+        val.append(el('small', '', '(' + (p.value / total * 100).toFixed(1) + '%)'));
+        li.append(sw, el('span', 'l-name', p.name), val);
+        legend.append(li);
+      });
+      const wrap = el('div', 'pie-wrap');
+      wrap.append(svg, legend);
+      host.append(wrap);
     }
 
     function quotes(key, rows) {
@@ -451,22 +541,24 @@
         tHost.append(table);
       }
 
-      // ผู้ลงทะเบียน
-      const gradeCount = ['ม.4', 'ม.5', 'ม.6'].map(g => [g, rows.filter(r => r.grade === g).length]).filter(e => e[1] > 0);
-      bars($('c-grade'), gradeCount, { base: n, unit: ' คน' });
-      bars($('c-plan'), tally(rows, 'studyPlan'), { base: n, unit: ' คน' });
-      bars($('c-school'), tally(rows, 'school').slice(0, 10), { base: n, unit: ' คน' });
-      bars($('c-province'), tally(rows, 'province').slice(0, 10), { base: n, unit: ' คน' });
+      // สัดส่วน -> กราฟวงกลม
+      pie($('c-grade'), rows, 'grade', PIE_ORDER.grade);
+      pie($('c-plan'), rows, 'studyPlan', PIE_ORDER.plan);
+      pie($('c-know'), rows, 'knowMore', PIE_ORDER.know);
+      pie($('c-interest'), rows, 'pimInterest', PIE_ORDER.interest);
+      pie($('c-scholar'), rows, 'pimScholarshipPrev', PIE_ORDER.scholar);
+      pie($('c-scholar-int'), rows, 'scholarshipInterest', PIE_ORDER.scholarInt);
 
-      // ความสนใจ
-      bars($('c-major'), tally(rows, 'pimMajor', true), { base: answered(rows, 'pimMajor'), unit: ' คน' });
-      bars($('c-know'), tally(rows, 'knowMore'), { base: answered(rows, 'knowMore'), unit: ' คน' });
-      bars($('c-interest'), tally(rows, 'pimInterest'), { base: answered(rows, 'pimInterest'), unit: ' คน' });
-      bars($('c-scholar'), tally(rows, 'pimScholarshipPrev'), { base: answered(rows, 'pimScholarshipPrev'), unit: ' คน' });
-      bars($('c-scholar-int'), tally(rows, 'scholarshipInterest'), { base: answered(rows, 'scholarshipInterest'), unit: ' คน' });
+      // เปรียบเทียบปริมาณ -> กราฟแท่งแนวตั้ง (หัวข้อละสี)
+      vbars($('c-school'), tally(rows, 'school').slice(0, 10), { color: BAR_COLOR.school, base: n, unit: ' คน' });
+      vbars($('c-province'), tally(rows, 'province').slice(0, 10), { color: BAR_COLOR.province, base: n, unit: ' คน' });
+      // สาขา: ใต้แท่งแสดงรหัสสาขา (ชื่อเต็มดูได้เมื่อชี้ที่แท่ง)
+      vbars($('c-major'), tally(rows, 'pimMajor', true), {
+        color: BAR_COLOR.major, base: answered(rows, 'pimMajor'), unit: ' คน',
+        short: name => /^[A-Za-z]+ /.test(name) ? name.split(' ')[0] : 'ไม่สนใจ/ไม่แน่ใจ'
+      });
+      vbars($('c-rating'), avgs, { color: BAR_COLOR.rating, max: 5, valueText: v => v.toFixed(2), unit: ' / 5' });
 
-      // แบบประเมิน
-      bars($('c-rating'), avgs, { max: 5, valueText: v => v.toFixed(2), unit: ' / 5' });
       ['good', 'bad', 'try', 'majorReason', 'unsure', 'mustChange'].forEach(k => quotes(k, rows));
 
       filteredRows = rows;
