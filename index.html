@@ -326,6 +326,15 @@
     .part-title { margin: 28px 0 16px; padding: 10px 14px; font-size: 17px; font-weight: 700; color: var(--accent-dark); background: var(--accent-soft); border-radius: 12px; }
     #fields > .part-title:first-child { margin-top: 4px; }
     .opt-tag { font-weight: 400; color: #94a3b8; }
+    .hint-text { margin: -2px 0 8px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+    .hint-text a { color: var(--accent-dark); }
+    .privacy { margin: 0 0 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; line-height: 1.5; }
+    .privacy dt { font-weight: 600; white-space: nowrap; }
+    .privacy dd { margin: 0; color: #475569; }
+    .ack { display: flex; align-items: flex-start; gap: 10px; padding: 12px; font-size: 14px; font-weight: 500; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; cursor: pointer; }
+    .ack input { margin-top: 3px; }
+    .ack:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+    @media (max-width: 560px) { .privacy { grid-template-columns: 1fr; gap: 0; } .privacy dd { margin-bottom: 6px; } }
     .note-box { margin: 0 0 16px; padding: 10px 12px; font-size: 13px; color: var(--muted); background: var(--accent-soft); border-radius: 12px; }
     .loading { text-align: center; padding: 36px 0; color: var(--muted); font-size: 14px; }
     input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
@@ -367,7 +376,7 @@
     // เลือกหน้าที่จะแสดงจากลิงก์ แล้วเปิดใช้สไตล์ของหน้านั้น
     const VIEW = (new URLSearchParams(location.search).has('id') || /(^#|&)d=/.test(location.hash)) ? 'form' : 'admin';
     document.getElementById('css-' + VIEW).media = 'all';
-    document.title = VIEW === 'form' ? 'ลงทะเบียนเข้าร่วมกิจกรรม | ET Portal' : 'สร้างกิจกรรมใหม่ & QR Code | ET Portal';
+    document.title = VIEW === 'form' ? 'แบบประเมินความพึงพอใจ | ET Portal' : 'สร้างกิจกรรมใหม่ & QR Code | ET Portal';
   </script>
 </head>
 <body>
@@ -706,7 +715,7 @@
         : '';
       $('result').innerHTML =
         '<div class="qr-grid">' +
-          qrCard(1, 'ฟอร์มลงทะเบียนเข้าร่วมกิจกรรม') +
+          qrCard(1, 'แบบประเมินความพึงพอใจ') +
         '</div>' +
         '<h2>สรุปข้อมูลกิจกรรม</h2><dl>' +
         rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') +
@@ -756,7 +765,6 @@
       interestM45: ['สนใจ', 'ยังไม่แน่ใจ / ขอดูข้อมูลก่อน', 'ไม่สนใจ'],
       // สาขาของคณะที่สนใจ — ตัวเลือกสุดท้าย (NOT_SURE) เลือกร่วมกับสาขาอื่นไม่ได้
       majors:      ['DIT สาขาเทคโนโลยีดิจิทัลและสารสนเทศ', 'CAI สาขาวิศวกรรมคอมพิวเตอร์และปัญญาประดิษฐ์', 'IEM สาขาวิศวกรรมอุตสาหการและการจัดการ', 'AME สาขาวิศวกรรมการผลิตยานยนต์', 'RAE สาขาวิศวกรรมหุ่นยนต์และระบบอัตโนมัติ', 'CYB สาขาการรักษาความมั่นคงปลอดภัยไซเบอร์', 'ยังไม่สนใจ/ไม่แน่ใจ'],
-      knowMore:    ['รู้จักมากขึ้น', 'รู้จักเท่าเดิม', 'ยังไม่แน่ใจ'],
       interest:    ['สนใจ', 'ไม่สนใจ', 'ยังไม่แน่ใจ'],
     };
 
@@ -771,7 +779,31 @@
     // สาขาที่ผู้ตอบเลือก (ไม่นับ "ยังไม่สนใจ/ไม่แน่ใจ") — v(รหัส) คืนคำตอบปัจจุบันของข้อนั้น
     const pickedMajors = v => v('pimMajor').split(', ').filter(x => x && x !== NOT_SURE);
 
-    const CONSENT = F('pdpaConsent', 'ยินยอมให้สถาบันการจัดการปัญญาภิวัฒน์ เก็บข้อมูลส่วนบุคคลของท่าน (ใช้เฉพาะโครงการภายใต้ศูนย์ PIM Career Academy เท่านั้น)', 'radio', { options: ['ยินยอม', 'ไม่ยินยอม'], box: true });
+    // ----------------------------------------------------------------------
+    //  ประกาศความเป็นส่วนตัว (PDPA) — ตรวจและกรอกให้ตรงกับแนวปฏิบัติจริงของสถาบันก่อนใช้งาน
+    //  ช่องที่เว้นว่าง ('') จะไม่แสดงบรรทัดนั้นในฟอร์ม
+    // ----------------------------------------------------------------------
+    const PRIVACY = {
+      controller: 'คณะวิศวกรรมศาสตร์และเทคโนโลยี สถาบันการจัดการปัญญาภิวัฒน์ (ศูนย์ PIM Career Academy)',
+      data: 'ชื่อ-นามสกุล ชื่อเล่น ระดับชั้น แผนการเรียน โรงเรียน จังหวัด อีเมล เบอร์โทรศัพท์ ID-Line ความสนใจศึกษาต่อ และความคิดเห็นต่อกิจกรรม',
+      purpose: 'ยืนยันการเข้าร่วมกิจกรรม ประเมินผลและปรับปรุงการจัดกิจกรรม และจัดทำสถิติภาพรวมที่ไม่ระบุตัวบุคคล',
+      access: 'เฉพาะเจ้าหน้าที่ที่รับผิดชอบโครงการภายใต้ศูนย์ PIM Career Academy ไม่เปิดเผยต่อบุคคลภายนอกสถาบัน',
+      retention: 'ไม่เกิน 2 ปีนับจากวันจัดกิจกรรม',
+      contact: 'เว็บไซต์คณะวิศวกรรมศาสตร์และเทคโนโลยี www.et.pim.ac.th',
+      policyUrl: ''    // ลิงก์นโยบายคุ้มครองข้อมูลส่วนบุคคลฉบับเต็มของสถาบัน (ถ้ามี)
+    };
+
+    // รับทราบประกาศ (บังคับ) — เป็นการแจ้งให้ทราบ ไม่ใช่การขอความยินยอม
+    const CONSENT = F('pdpaConsent', 'ประกาศความเป็นส่วนตัว (Privacy Notice)', 'ack', {
+      box: true, text: 'ข้าพเจ้าได้อ่านและรับทราบประกาศความเป็นส่วนตัวข้างต้นแล้ว', value: 'รับทราบ',
+      err: 'กรุณากดรับทราบประกาศความเป็นส่วนตัวก่อนทำแบบประเมิน'
+    });
+    // ความยินยอมให้ติดต่อประชาสัมพันธ์ (ต้องตอบ แต่เลือกได้อย่างอิสระ และไม่มีผลต่อการเข้าร่วมกิจกรรม)
+    const CONTACT_CONSENT = F('contactConsent', 'ท่านยินยอมให้คณะฯ ใช้เบอร์โทรศัพท์ อีเมล หรือ ID-Line ข้างต้น เพื่อติดต่อแจ้งข่าวสารหลักสูตร ทุนการศึกษา และกิจกรรมของคณะหรือไม่', 'radio', {
+      options: ['ยินยอม', 'ไม่ยินยอม'], box: true,
+      hint: 'เลือกได้อย่างอิสระ การไม่ยินยอมไม่มีผลต่อการเข้าร่วมกิจกรรม และถอนความยินยอมภายหลังได้ทุกเมื่อ ผู้ที่อายุต่ำกว่า 20 ปี โปรดแจ้งผู้ปกครองให้ทราบก่อนให้ความยินยอม'
+    });
+
     const NAME_ROW = { cols: '.8fr 1fr 1fr 1fr', row: [
       F('title', 'คำนำหน้า', 'select', { options: OPT.prefix, ph: 'เลือก' }),
       F('firstName', 'ชื่อจริง (ภาษาไทย)', 'text'),
@@ -785,23 +817,27 @@
     ]};
     const PREV_PROJECT = F('prevProject', 'ชื่อโครงการที่เคยเข้าร่วม เช่น YCP#258 , ค่ายหุ่นยนต์ , ค่ายภาษา (หากไม่เคยให้ใส่ว่าไม่เคย) เป็นต้น', 'text', { ph: 'เช่น YCP#258 หรือ ไม่เคย' });
     const PIM_MAJOR = F('pimMajor', 'สาขาที่สนใจเรียนต่อ (เลือกได้มากกว่า 1 ข้อ)', 'checks', { options: OPT.majors, exclusive: NOT_SURE, noOther: true, oneCol: true, box: true, err: 'กรุณาเลือกอย่างน้อย 1 ข้อ' });
-    const KNOW_MORE = F('knowMore', 'ท่านรู้จักคณะวิศวกรรมศาสตร์และเทคโนโลยี สถาบันการจัดการปัญญาภิวัฒน์มากขึ้นหรือไม่ หลังเข้าร่วมกิจกรรม', 'select', { options: OPT.knowMore, ph: '-- เลือกคำตอบ --' });
+    // ระดับการรู้จักคณะ ก่อนและหลังเข้าร่วมกิจกรรม (สเกล 1-5)
+    const KNOW_BEFORE = F('knowBefore', 'ก่อนเข้าร่วมกิจกรรม ท่านรู้จักคณะวิศวกรรมศาสตร์และเทคโนโลยี สถาบันการจัดการปัญญาภิวัฒน์ มากน้อยเพียงใด (5 = รู้จักมากที่สุด, 1 = รู้จักน้อยที่สุด)', 'rating', { box: true });
+    const KNOW_AFTER = F('knowAfter', 'หลังเข้าร่วมกิจกรรม ท่านรู้จักคณะวิศวกรรมศาสตร์และเทคโนโลยี สถาบันการจัดการปัญญาภิวัฒน์ มากน้อยเพียงใด (5 = รู้จักมากที่สุด, 1 = รู้จักน้อยที่สุด)', 'rating', { box: true });
 
     // ฟอร์มลงทะเบียนสำหรับ ม.6
     const REG_M6 = [
-      { heading: 'ข้อมูลลงทะเบียน' },
+      { heading: 'ส่วนที่ 1: ข้อมูลผู้เข้าร่วมและความสนใจศึกษาต่อ' },
       CONSENT,
       { type: 'school' },
       F('email', 'ที่อยู่อีเมล', 'email', { ph: 'example@email.com' }),
       PREV_PROJECT,
       NAME_ROW,
       CONTACT_ROW,
+      CONTACT_CONSENT,
       F('futureCareer', 'สนใจประกอบอาชีพอะไรในอนาคต', 'text'),
       F('facultyMajor', 'จากอาชีพในฝันต้องเข้าศึกษาต่อคณะ-สาขาอะไร ?', 'text'),
       PIM_MAJOR,
       F('targetUniv', 'หากคุณได้เข้าศึกษาในคณะดังกล่าวคุณอยากเรียนในมหาวิทยาลัย ?', 'text'),
       F('decisionFactor', 'ปัจจัยไหนหรืออะไรมีผลในการเข้าเรียนต่อในมหาวิทยาลัย ?', 'text', { ph: 'เช่น ค่าเทอม, ทุนการศึกษา, การมีงานทำ, ใกล้บ้าน' }),
-      KNOW_MORE,
+      KNOW_BEFORE,
+      KNOW_AFTER,
       F('pimInterest', 'สนใจเข้าเรียนที่ "สถาบันการจัดการปัญญาภิวัฒน์" หรือไม่', 'select', { options: OPT.interest, ph: '-- เลือกคำตอบ --' }),
       F('pimReason', 'เพราะเหตุใดถึงสนใจ / ไม่สนใจเข้าศึกษาต่อที่ "สถาบันการจัดการปัญญาภิวัฒน์"', 'textarea'),
       F('pimScholarshipPrev', 'เคยสอบชิงทุนการศึกษาของ "สถาบันการจัดการปัญญาภิวัฒน์" หรือไม่ / สาขาใด', 'radio', { options: ['เคยสอบชิงทุน', 'ไม่เคยสอบชิงทุน'], box: true }),
@@ -810,32 +846,38 @@
     ];
 
     // ฟอร์มลงทะเบียนสำหรับ ม.4 และ ม.5 (เน้นสำรวจความสนใจ ไม่บังคับให้ตัดสินใจ)
+    // ม.4-5 ไม่เก็บชื่อ อีเมล เบอร์โทร และ ID-Line จึงใช้ประกาศฉบับที่ระบุข้อมูลที่เก็บน้อยกว่า และไม่มีข้อความยินยอมให้ติดต่อ
+    const CONSENT_M45 = { ...CONSENT, data: 'ระดับชั้น โรงเรียน จังหวัด โครงการที่เคยเข้าร่วม ความสนใจศึกษาต่อ และความคิดเห็นต่อกิจกรรม (ไม่เก็บชื่อ อีเมล เบอร์โทรศัพท์ และ ID-Line)' };
+    // ม.4-5: ถามก่อนว่าสนใจสมัครเรียนหรือไม่ ถ้าสนใจจึงให้เลือกสาขา (ไม่สนใจ/ไม่แน่ใจ จะข้ามข้อเลือกสาขาไป)
+    const NOT_APPLY = 'ไม่สนใจ/ไม่แน่ใจ';
+    const APPLY_INTEREST = F('applyInterest', 'สนใจสมัครเข้าเรียนคณะวิศวกรรมศาสตร์และเทคโนโลยี สถาบันการจัดการปัญญาภิวัฒน์หรือไม่', 'radio', { options: ['สนใจ', NOT_APPLY], box: true });
+    const PIM_MAJOR_M45 = F('pimMajor', 'สาขาที่สนใจเรียนต่อ (เลือกได้มากกว่า 1 ข้อ)', 'checks', {
+      options: OPT.majors.slice(0, -1), noOther: true, oneCol: true, box: true, err: 'กรุณาเลือกอย่างน้อย 1 ข้อ',
+      showIf: ['applyInterest', 'สนใจ']
+    });
     const REG_M45 = [
-      { heading: 'ข้อมูลลงทะเบียน' },
-      CONSENT,
+      { heading: 'ส่วนที่ 1: ข้อมูลผู้เข้าร่วมและความสนใจศึกษาต่อ' },
+      CONSENT_M45,
       { type: 'school' },
-      F('email', 'ที่อยู่อีเมล', 'email', { ph: 'example@email.com' }),
       PREV_PROJECT,
-      NAME_ROW,
-      CONTACT_ROW,
       { note: 'ส่วนนี้เป็นการสำรวจความสนใจ ไม่มีคำตอบถูกหรือผิด หากยังไม่แน่ใจสามารถเลือก "ยังไม่แน่ใจ" หรือเว้นว่างในข้อที่ไม่บังคับได้' },
-      F('futureCareer', 'อาชีพที่สนใจในอนาคต (ถ้ายังไม่แน่ใจ ตอบว่า "ยังไม่แน่ใจ" ได้)', 'text', { ph: 'เช่น โปรแกรมเมอร์, เชฟ, นักการตลาด หรือ ยังไม่แน่ใจ' }),
-      PIM_MAJOR,
-      F('targetUniv', 'มหาวิทยาลัยที่สนใจ (ถ้ามี)', 'text', { optional: true, ph: 'เว้นว่างได้หากยังไม่ได้ตัดสินใจ' }),
       F('decisionFactor', 'ปัจจัยที่คิดว่าสำคัญในการเลือกมหาวิทยาลัย', 'text', { optional: true, ph: 'เช่น ค่าเทอม, ทุนการศึกษา, การมีงานทำ, ใกล้บ้าน' }),
-      KNOW_MORE,
+      KNOW_BEFORE,
+      KNOW_AFTER,
+      APPLY_INTEREST,
+      PIM_MAJOR_M45,
       F('pimInterest', 'สนใจรับข้อมูลหลักสูตรและกิจกรรมของ "สถาบันการจัดการปัญญาภิวัฒน์" หรือไม่', 'select', { options: OPT.interestM45, ph: '-- เลือกคำตอบ --' })
     ];
 
     // แบบประเมินความพึงพอใจ — ถามต่อท้ายฟอร์มลงทะเบียนของทุกระดับชั้น
     const EVAL = [
-      { heading: 'แบบประเมินความพึงพอใจ' },
-      { section: 'ส่วนที่ 1: ความพึงพอใจต่อการจัดกิจกรรม (5 = มากที่สุด, 1 = น้อยที่สุด)' },
+      { heading: 'ส่วนที่ 2: การประเมิน' },
+      { section: 'คะแนนความพึงพอใจต่อการจัดกิจกรรม (5 = มากที่สุด, 1 = น้อยที่สุด)' },
       F('rateSpeaker', 'วิทยากรมีความรู้ความสามารถในการถ่ายทอดและให้ความรู้ได้อย่างมืออาชีพ', 'rating', { box: true }),
       F('rateContent', 'เนื้อหาของหลักสูตรทันสมัย ทันเหตุการณ์และเหมาะสมกับผู้เข้าร่วมอบรม', 'rating', { box: true }),
       F('rateUseful', 'องค์ความรู้สามารถนำไปปรับใช้และเป็นแนวทางการศึกษาต่อได้', 'rating', { box: true }),
       F('rateService', 'การให้บริการ / อำนวยความสะดวก และการตอบข้อซักถามของเจ้าหน้าที่', 'rating', { box: true }),
-      { section: 'ส่วนที่ 2: ข้อเสนอแนะ' },
+      { section: 'Feedback ข้อเสนอแนะ' },
       F('good', 'Good สิ่งดีๆ ของงาน และอยากให้ทำต่อไป', 'text'),
       F('bad', 'BAD ข้อควรปรับปรุง สิ่งที่ไม่ประทับใจ', 'text'),
       F('try', 'TRY สิ่งใหม่ๆ สิ่งใดที่อยากให้ทำหลังจากมาวันนี้', 'text'),
@@ -844,8 +886,8 @@
         showWhen: v => pickedMajors(v).length > 0,
         dynLabel: v => 'ทำไมถึงสนใจเข้าเรียนต่อสาขา ' + pickedMajors(v).map(m => m.split(' ')[0]).join(', ') + ' ที่ PIM เพราะเหตุใด'
       }),
-      F('unsure', 'อะไรทำให้ไม่มั่นใจ ? ในการเลือกเรียน คณะวิศวกรรมศาสตร์และเทคโนโลยี ที่ PIM', 'text', { showWhen: v => v('pimMajor') === NOT_SURE }),
-      F('mustChange', 'คณะวิศวกรรมศาสตร์และเทคโนโลยี ที่ PIM ต้องเปลี่ยนอะไรถึงจะทำให้เลือก ?', 'text', { showWhen: v => v('pimMajor') === NOT_SURE })
+      F('unsure', 'อะไรทำให้ไม่มั่นใจ ? ในการเลือกเรียน คณะวิศวกรรมศาสตร์และเทคโนโลยี ที่ PIM', 'text', { showWhen: v => v('pimMajor') === NOT_SURE || v('applyInterest') === NOT_APPLY }),
+      F('mustChange', 'คณะวิศวกรรมศาสตร์และเทคโนโลยี ที่ PIM ต้องเปลี่ยนอะไรถึงจะทำให้เลือก ?', 'text', { showWhen: v => v('pimMajor') === NOT_SURE || v('applyInterest') === NOT_APPLY })
     ];
 
     // ======================================================================
@@ -923,19 +965,48 @@
 
     function buildField(f) {
       const wrap = el('div', 'field' + (f.box ? ' boxed' : ''));
-      const grouped = f.type === 'radio' || f.type === 'rating' || f.type === 'checks';
+      const grouped = f.type === 'radio' || f.type === 'rating' || f.type === 'checks' || f.type === 'ack';
       const lab = el(grouped ? 'span' : 'label', 'label');
       const labText = document.createTextNode(f.label + ' ');
       lab.append(labText);
       if (f.optional) { const o = el('span', 'opt-tag'); o.textContent = '- ไม่บังคับ'; lab.append(o); }
-      else { const req = el('span', 'req'); req.textContent = '*'; lab.append(req); }
+      else if (f.type !== 'ack') { const req = el('span', 'req'); req.textContent = '*'; lab.append(req); }
       wrap.append(lab);
 
       const err = el('p', 'error');
       const entry = { f, wrap, err, labText, input: null, get: null };
       const touched = () => { err.classList.remove('show'); if (entry.input) entry.input.classList.remove('invalid'); applyShowIf(); };
 
-      if (f.type === 'checks') {
+      if (f.hint) wrap.append(el('p', 'hint-text'));
+      if (f.hint) wrap.lastChild.textContent = f.hint;
+
+      if (f.type === 'ack') {
+        // ประกาศความเป็นส่วนตัว + ช่องติ๊กรับทราบ (ต้องติ๊กจึงจะส่งได้)
+        const dl = el('dl', 'privacy');
+        const line = (k, v) => { if (!v) return; const dt = el('dt'); dt.textContent = k; const dd = el('dd'); dd.textContent = v; dl.append(dt, dd); };
+        line('ผู้เก็บข้อมูล', PRIVACY.controller);
+        line('ข้อมูลที่เก็บ', f.data || PRIVACY.data);
+        line('วัตถุประสงค์', PRIVACY.purpose);
+        line('ผู้ที่เข้าถึงข้อมูล', PRIVACY.access);
+        line('ระยะเวลาเก็บข้อมูล', PRIVACY.retention);
+        line('สิทธิของท่าน', 'ขอเข้าถึง ขอสำเนา แก้ไข ลบ หรือคัดค้านการใช้ข้อมูลของท่านได้' + (PRIVACY.contact ? ' โดยติดต่อ ' + PRIVACY.contact : ''));
+        wrap.append(dl);
+        if (/^https:\/\//.test(PRIVACY.policyUrl)) {
+          const p = el('p', 'hint-text');
+          const a = el('a'); a.href = PRIVACY.policyUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.textContent = 'อ่านนโยบายคุ้มครองข้อมูลส่วนบุคคลฉบับเต็ม';
+          p.append(a); wrap.append(p);
+        }
+        const l = el('label', 'ack');
+        const i = el('input'); i.type = 'checkbox'; i.id = 'f-' + f.id;
+        const t = el('span'); t.textContent = f.text + ' ';
+        const star = el('span', 'req'); star.textContent = '*';
+        t.append(star);
+        l.append(i, t);
+        i.addEventListener('change', touched);
+        wrap.append(l);
+        entry.get = () => i.checked ? f.value : '';
+      } else if (f.type === 'checks') {
         // เลือกได้หลายข้อ รวมคำตอบเป็นข้อความเดียวคั่นด้วยจุลภาค
         const box = el('div', 'checks' + (f.oneCol ? ' one' : ''));
         f.options.forEach(o => {
@@ -1166,9 +1237,9 @@
       }
       $('province-list').innerHTML = PROVINCES.map(p => `<option value="${p}">`).join('');
 
-      document.title = 'ลงทะเบียน: ' + A.activityName;
-      $('form-badge').textContent = 'ลงทะเบียนเข้าร่วมกิจกรรม';
-      $('submit-btn').textContent = 'ส่งแบบลงทะเบียนและแบบประเมิน';
+      document.title = 'แบบประเมิน: ' + A.activityName;
+      $('form-badge').textContent = 'แบบประเมินความพึงพอใจ';
+      $('submit-btn').textContent = 'ส่งแบบประเมินความพึงพอใจ';
       $('grade-wrap').hidden = false;
       {
         // เลือกระดับชั้นก่อน แล้วจึงแสดงชุดคำถามของระดับชั้นนั้น
@@ -1192,7 +1263,7 @@
         btn.textContent = 'กำลังบันทึกข้อมูล...';
         try {
           const res = await save(collect());
-          $('done-title').textContent = 'ลงทะเบียนและส่งแบบประเมินเรียบร้อย';
+          $('done-title').textContent = 'ส่งแบบประเมินเรียบร้อย';
           $('done-text').textContent = 'ขอบคุณที่เข้าร่วมกิจกรรม ' + A.activityName;
           $('done-note').hidden = res !== null;
           $('form-wrap').hidden = true;
