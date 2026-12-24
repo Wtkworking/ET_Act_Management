@@ -232,10 +232,11 @@
     <h2 class="section-title">ความสนใจศึกษาต่อ</h2>
     <div class="grid">
       <div class="panel wide"><h3>จำนวนผู้สนใจแต่ละสาขา</h3><p class="p-note">เลือกได้มากกว่า 1 สาขา ร้อยละคิดจากจำนวนผู้ตอบ จึงรวมกันเกิน 100% ได้</p><div id="c-major"></div></div>
-      <div class="panel"><h3>รู้จักคณะมากขึ้นหลังเข้าร่วมกิจกรรม</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-know"></div></div>
-      <div class="panel"><h3>ความสนใจต่อ PIM</h3><p class="p-note">ม.4–5 ถามเรื่องรับข้อมูลหลักสูตร ม.6 ถามเรื่องเข้าเรียน</p><div id="c-interest"></div></div>
-      <div class="panel"><h3>เคยสอบชิงทุน PIM (เฉพาะ ม.6)</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-scholar"></div></div>
-      <div class="panel"><h3>สนใจสมัครสอบชิงทุน (ม.6 ที่ไม่เคยสอบ)</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-scholar-int"></div></div>
+      <div class="panel"><h3>ระดับการรู้จักคณะ ก่อนและหลังเข้าร่วมกิจกรรม</h3><p class="p-note">คะแนนเฉลี่ย เต็ม 5 (5 = รู้จักมากที่สุด)</p><div id="c-know"></div></div>
+      <div class="panel"><h3>สนใจสมัครเรียนคณะ</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-apply"></div></div>
+      <div class="panel"><h3>สนใจรับข้อมูลหลักสูตรและกิจกรรมของคณะ</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-interest"></div></div>
+      <div class="panel"><h3>เคยสอบชิงทุน PIM (ข้อมูลเดิมของ ม.6)</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-scholar"></div></div>
+      <div class="panel"><h3>สนใจสมัครสอบชิงทุน (ข้อมูลเดิมของ ม.6)</h3><p class="p-note">จำนวนคน และร้อยละของผู้ตอบ</p><div id="c-scholar-int"></div></div>
     </div>
 
     <h2 class="section-title">แบบประเมินความพึงพอใจ</h2>
@@ -410,7 +411,7 @@
 
     // ---------- สี ----------
     // สีของกราฟแท่ง: หัวข้อละสี
-    const BAR_COLOR = { school: '#257de0', province: '#00b894', major: '#6a4ce2', rating: '#f47230' };
+    const BAR_COLOR = { school: '#257de0', province: '#00b894', major: '#6a4ce2', rating: '#f47230', know: '#008a17' };
     // สีของชิ้นกราฟวงกลม: เรียงตามลำดับตัวเลือกที่กำหนดไว้ (สีผูกกับตัวเลือก ไม่เปลี่ยนเมื่อกรองข้อมูล)
     const PIE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'];
     const OTHER_COLOR = '#94a3b8';
@@ -419,6 +420,7 @@
       plan: ['วิทย์-คณิต', 'วิทย์-คอม', 'ศิลป์-คำนวณ', 'ศิลป์-ภาษา', 'ศิลป์-สังคม (ไทย-สังคม)', 'ศิลป์-ทั่วไป'],
       know: ['รู้จักมากขึ้น', 'รู้จักเท่าเดิม', 'ยังไม่แน่ใจ'],
       interest: ['สนใจ', 'ยังไม่แน่ใจ', 'ไม่สนใจ'],
+      apply: ['สนใจ', 'ไม่สนใจ/ไม่แน่ใจ'],
       scholar: ['เคยสอบชิงทุน', 'ไม่เคยสอบชิงทุน'],
       scholarInt: ['สนใจ', 'ยังไม่แน่ใจ', 'ไม่สนใจ']
     };
@@ -598,8 +600,8 @@
       const PIES = [
         ['c-grade', 'grade', PIE_ORDER.grade, 'สัดส่วนระดับชั้น'],
         ['c-plan', 'studyPlan', PIE_ORDER.plan, 'สัดส่วนแผนการเรียน'],
-        ['c-know', 'knowMore', PIE_ORDER.know, 'รู้จักคณะมากขึ้นหลังเข้าร่วมกิจกรรม'],
-        ['c-interest', 'pimInterest', PIE_ORDER.interest, 'ความสนใจต่อ PIM'],
+        ['c-apply', 'applyInterest', PIE_ORDER.apply, 'สนใจสมัครเรียนคณะ'],
+        ['c-interest', 'pimInterest', PIE_ORDER.interest, 'สนใจรับข้อมูลหลักสูตรและกิจกรรมของคณะ'],
         ['c-scholar', 'pimScholarshipPrev', PIE_ORDER.scholar, 'เคยสอบชิงทุน PIM (เฉพาะ ม.6)'],
         ['c-scholar-int', 'scholarshipInterest', PIE_ORDER.scholarInt, 'สนใจสมัครสอบชิงทุน (ม.6 ที่ไม่เคยสอบ)']
       ];
@@ -612,6 +614,7 @@
         { id: 'c-school', title: 'จำนวนผู้ลงทะเบียนแยกตามโรงเรียน (10 อันดับแรก)', entries: tally(rows, 'school').slice(0, 10), opt: { color: BAR_COLOR.school, base: n, unit: ' คน' } },
         { id: 'c-province', title: 'จำนวนผู้ลงทะเบียนแยกตามจังหวัด (10 อันดับแรก)', entries: tally(rows, 'province').slice(0, 10), opt: { color: BAR_COLOR.province, base: n, unit: ' คน' } },
         { id: 'c-major', title: 'จำนวนผู้สนใจแต่ละสาขา (เลือกได้มากกว่า 1 สาขา)', entries: tally(rows, 'pimMajor', true), opt: { color: BAR_COLOR.major, base: answered(rows, 'pimMajor'), unit: ' คน', short: shortMajor } },
+        { id: 'c-know', title: 'ระดับการรู้จักคณะ ก่อนและหลังเข้าร่วมกิจกรรม (เฉลี่ย เต็ม 5)', entries: [['ก่อนเข้าร่วมกิจกรรม', avg('knowBefore')], ['หลังเข้าร่วมกิจกรรม', avg('knowAfter')]].filter(e => e[1] !== null), opt: { color: BAR_COLOR.know, max: 5, valueText: v => v.toFixed(2), unit: ' / 5' } },
         { id: 'c-rating', title: 'คะแนนความพึงพอใจเฉลี่ยรายข้อ (เต็ม 5)', entries: avgs, opt: { color: BAR_COLOR.rating, max: 5, valueText: v => v.toFixed(2), unit: ' / 5' } }
       ];
       BARS.forEach(b => vbars($(b.id), b.entries, b.opt));
